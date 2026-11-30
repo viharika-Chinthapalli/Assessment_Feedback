@@ -1,0 +1,289 @@
+Course,Topic,Subtopic
+JS Programming,Basics,Console Output
+JS Programming,Basics,Variables
+JS Programming,Basics,Declaring Variables
+JS Programming,Basics,Data Types
+JS Programming,Basics,typeof Operator
+JS Programming,Basics,Dialog Boxes
+JS Programming,Basics,Comments
+JS Programming,Type Conversion,Implicit Type Conversion
+JS Programming,Type Conversion,Explicit Type Conversion
+JS Programming,Type Conversion,String to Number Conversion
+JS Programming,Type Conversion,Number to String Conversion
+JS Programming,Type Conversion,Boolean Conversion
+JS Programming,Type Conversion,Truthy and Falsy Values
+JS Programming,Operators,Arithmetic Operators
+JS Programming,Operators,Order of Operations
+JS Programming,Operators,Modulus Operator
+JS Programming,Operators,Exponentiation Operator
+JS Programming,Operators,Increment and Decrement Operators
+JS Programming,Operators,Relational Operators
+JS Programming,Operators,Loose vs Strict Equality
+JS Programming,Operators,Logical Operators
+JS Programming,Conditional Statements,If Else
+JS Programming,Conditional Statements,Else If
+JS Programming,Conditional Statements,Nested Conditionals
+JS Programming,Conditional Statements,Ternary Operator
+JS Programming,Conditional Statements,Switch Statement
+JS Programming,Strings,String Concatenation
+JS Programming,Strings,Template Literals
+JS Programming,Strings,String Indexing
+JS Programming,Strings,String Length
+JS Programming,Strings,String Methods
+JS Programming,Loops,While Loop
+JS Programming,Loops,Do-While Loop
+JS Programming,Loops,For Loop
+JS Programming,Loops,Nested Loops
+JS Programming,Loops,for...of Loop
+JS Programming,Loops,Break
+JS Programming,Loops,Continue
+JS Programming,Functions,Functions
+JS Programming,Functions,Function Arguments
+JS Programming,Functions,Return Values
+JS Programming,Functions,Function Expression
+JS Programming,Functions,Default Parameters
+JS Programming,Functions,Callback Functions
+JS Programming,Functions,Arrow Functions
+JS Programming,Functions,Scope
+JS Programming,Functions,Hoisting
+JS Programming,Functions,Recursion
+JS Programming,Functions,Closures
+JS Programming,Arrays,Arrays
+JS Programming,Arrays,Array Indexing
+JS Programming,Arrays,Mutability
+JS Programming,Arrays,Array Methods
+JS Programming,Arrays,map
+JS Programming,Arrays,filter
+JS Programming,Arrays,reduce
+JS Programming,Arrays,forEach
+JS Programming,Arrays,Arrays of Objects
+JS Programming,Objects,Objects
+JS Programming,Objects,Accessing Object Properties
+JS Programming,Objects,Object Destructuring
+JS Programming,Objects,Object Methods
+JS Programming,Objects,Object Iteration
+JS Programming,Modern JS,Spread Operator
+JS Programming,Modern JS,Rest Parameter
+JS Programming,Modern JS,Array Destructuring
+JS Programming,Modern JS,Factory Functions
+JS Programming,Modern JS,Constructor Functions
+JS Programming,Modern JS,this Keyword
+JS Programming,Modern JS,JS Classes
+JS Programming,DOM,DOM Selection
+JS Programming,DOM,DOM Properties
+JS Programming,DOM,DOM Manipulation
+JS Programming,DOM,Event Listeners
+JS Programming,DOM,Keyboard Events
+JS Programming,DOM,Event Object
+JS Programming,Asynchronous JS,Synchronous vs Asynchronous Code
+JS Programming,Asynchronous JS,Schedulers
+JS Programming,Asynchronous JS,Promises
+JS Programming,Asynchronous JS,Creating Promises
+JS Programming,Asynchronous JS,Promise Chaining
+JS Programming,Asynchronous JS,Async Await
+JS Programming,Asynchronous JS,Try Catch Error Handling
+JS Programming,HTTP & Fetch,URL
+JS Programming,HTTP & Fetch,HTTP
+JS Programming,HTTP & Fetch,Fetch API
+JS Programming,HTTP & Fetch,HTTP Request Methods
+JS Programming,HTTP & Fetch,HTTP Response Object
+JS Programming,Forms,HTML Forms
+JS Programming,Forms,Form Events
+JS Programming,Forms,preventDefault
+JS Programming,Forms,Select Element
+JS Programming,Forms,Radio Buttons
+JS Programming,Performance Optimization,Debouncing
+JS Programming,Performance Optimization,Throttling
+JS Programming,JS Modules,CommonJS Modules
+JS Programming,JS Modules,ES6 Modules
+HTML & CSS,HTML Basics,HTML Document Structure
+HTML & CSS,HTML Basics,Heading Element
+HTML & CSS,HTML Basics,Paragraph Element
+HTML & CSS,HTML Basics,Button Element
+HTML & CSS,HTML Basics,Container Element
+HTML & CSS,HTML Basics,Image Element
+HTML & CSS,HTML Basics,Void Elements
+HTML & CSS,HTML Basics,Span Element
+HTML & CSS,HTML Basics,Block-level Elements
+HTML & CSS,HTML Basics,Inline Elements
+HTML & CSS,HTML Lists,Unordered List
+HTML & CSS,HTML Lists,Ordered List
+HTML & CSS,HTML Hyperlinks,Anchor Element
+HTML & CSS,HTML Hyperlinks,Same Page Navigation
+HTML & CSS,HTML Hyperlinks,Image as Link
+HTML & CSS,HTML5,Video Element
+HTML & CSS,HTML5,Audio Element
+HTML & CSS,HTML5,Semantic Elements
+HTML & CSS,HTML5,HTML5 New Elements
+HTML & CSS,CSS Basics,CSS Syntax
+HTML & CSS,CSS Basics,Text Align
+HTML & CSS,CSS Basics,Text Color
+HTML & CSS,CSS Basics,Text Decorations
+HTML & CSS,CSS Basics,Font Family
+HTML & CSS,CSS Basics,Font Size
+HTML & CSS,CSS Basics,Font Style
+HTML & CSS,CSS Basics,Font Weight
+HTML & CSS,CSS Basics,Hex Color Codes
+HTML & CSS,CSS Backgrounds,Background Color
+HTML & CSS,CSS Backgrounds,Background Image
+HTML & CSS,CSS Backgrounds,Background Size
+HTML & CSS,CSS Backgrounds,Linear Gradients
+HTML & CSS,CSS Backgrounds,Radial Gradients
+HTML & CSS,CSS Box Model,Height
+HTML & CSS,CSS Box Model,Width
+HTML & CSS,CSS Box Model,Viewport Units
+HTML & CSS,CSS Box Model,Percentage Units
+HTML & CSS,CSS Box Model,Border Width
+HTML & CSS,CSS Box Model,Border Radius
+HTML & CSS,CSS Box Model,Border Color
+HTML & CSS,CSS Box Model,Border Style
+HTML & CSS,CSS Box Model,Padding
+HTML & CSS,CSS Box Model,Padding Variants
+HTML & CSS,CSS Box Model,Margin
+HTML & CSS,CSS Box Model,Margin Variants
+HTML & CSS,CSS Box Model,Margin Auto
+HTML & CSS,CSS Selectors,Class Selector
+HTML & CSS,CSS Selectors,ID Selector
+HTML & CSS,CSS Selectors,Type Selector
+HTML & CSS,CSS Selectors,Universal Selector
+HTML & CSS,CSS Inheritance and Specificity,CSS Inheritance
+HTML & CSS,CSS Inheritance and Specificity,CSS Specificity
+HTML & CSS,CSS Inheritance and Specificity,Inline Styles
+HTML & CSS,CSS Inheritance and Specificity,CSS Cascade
+HTML & CSS,CSS Inheritance and Specificity,!important
+HTML & CSS,Sizing Elements,Intrinsic Size
+HTML & CSS,Sizing Elements,Extrinsic Size
+HTML & CSS,Sizing Elements,Overflow
+HTML & CSS,Sizing Elements,Min Size
+HTML & CSS,Sizing Elements,Max Size
+HTML & CSS,Sizing Elements,Box Sizing
+HTML & CSS,CSS Flexbox,Flex Container
+HTML & CSS,CSS Flexbox,Flex Direction
+HTML & CSS,CSS Flexbox,Justify Content
+HTML & CSS,CSS Flexbox,Align Items
+HTML & CSS,CSS Flexbox,Flex Wrap
+HTML & CSS,CSS Flexbox,Align Self
+HTML & CSS,CSS Flexbox,Order
+HTML & CSS,CSS Flexbox,Flex Grow
+HTML & CSS,CSS Flexbox,Flex Shrink
+HTML & CSS,Media Queries,Media Queries
+HTML & CSS,Media Queries,Media Query Logical Operators
+HTML & CSS,CSS Grid,Grid Template Columns
+HTML & CSS,CSS Grid,Grid Template Rows
+HTML & CSS,CSS Grid,Grid Gap
+HTML & CSS,CSS Grid,Fractional Unit
+HTML & CSS,CSS Grid,repeat Function
+HTML & CSS,CSS Grid,Grid Content Alignment
+HTML & CSS,CSS Grid,Grid Items Alignment
+HTML & CSS,CSS Grid,Grid Self Alignment
+HTML & CSS,CSS Positioning,Static Position
+HTML & CSS,CSS Positioning,Relative Position
+HTML & CSS,CSS Positioning,Fixed Position
+HTML & CSS,CSS Positioning,Absolute Position
+HTML & CSS,Tailwind CSS,Tailwind Utility Classes
+HTML & CSS,Tailwind CSS,Tailwind Theme Configuration
+HTML & CSS,Tailwind CSS,Tailwind Grid Utilities
+HTML & CSS,Tailwind CSS,Tailwind Responsive Utilities
+Programming with Python,Basics,Print Statements
+Programming with Python,Basics,User Input
+Programming with Python,Basics,Variables
+Programming with Python,Basics,Data Types
+Programming with Python,Basics,Type Checking
+Programming with Python,Basics,Constants
+Programming with Python,Basics,Order of Instructions
+Programming with Python,Basics,Arithmetic Operations
+Programming with Python,Basics,Order of Operations
+Programming with Python,Type Conversion,String to Number Conversion
+Programming with Python,Type Conversion,Number to String Conversion
+Programming with Python,Type Conversion,Boolean Conversion
+Programming with Python,Strings,String Concatenation
+Programming with Python,Strings,String Repetition
+Programming with Python,Strings,String Length
+Programming with Python,Strings,String Indexing
+Programming with Python,Strings,String Slicing
+Programming with Python,Strings,Negative Indexing
+Programming with Python,Strings,Extended Slicing
+Programming with Python,Strings,Comparing Strings
+Programming with Python,Strings,String Methods
+Programming with Python,Strings,format Method
+Programming with Python,Strings,f-strings
+Programming with Python,Strings,Percent Operator Formatting
+Programming with Python,Loops,While Loop
+Programming with Python,Loops,For Loop
+Programming with Python,Loops,Range Function
+Programming with Python,Loops,Nested Loops
+Programming with Python,Loops,Break
+Programming with Python,Loops,Continue
+Programming with Python,Loops,Pass
+Programming with Python,Lists,Lists
+Programming with Python,Lists,List Indexing
+Programming with Python,Lists,List Slicing
+Programming with Python,Lists,List Iteration
+Programming with Python,Lists,Converting to Lists
+Programming with Python,Lists,List Mutability
+Programming with Python,Lists,Object Identity
+Programming with Python,Lists,Nested Lists
+Programming with Python,Lists,List Methods
+Programming with Python,Lists,String Split
+Programming with Python,Lists,String Join
+Programming with Python,Lists,Reversing Lists and Strings
+Programming with Python,Dictionaries,Dictionaries
+Programming with Python,Dictionaries,Accessing Dictionary Items
+Programming with Python,Dictionaries,Adding and Modifying Items
+Programming with Python,Dictionaries,Deleting Items
+Programming with Python,Dictionaries,Dictionary Views
+Programming with Python,Dictionaries,Dictionary Iteration
+Programming with Python,Dictionaries,Dictionary Methods
+Programming with Python,Dictionaries,Copying Dictionaries
+Programming with Python,Functions,Functions
+Programming with Python,Functions,Return Values
+Programming with Python,Functions,Positional Arguments
+Programming with Python,Functions,Keyword Arguments
+Programming with Python,Functions,Default Arguments
+Programming with Python,Functions,Built-in Functions
+Programming with Python,Functions,Mutable vs Immutable Arguments
+Programming with Python,Functions,Variable-Length Positional Arguments
+Programming with Python,Functions,Variable-Length Keyword Arguments
+Programming with Python,Functions,Unpacking Arguments
+Programming with Python,Functions,Function Call Stack
+Programming with Python,Functions,Recursion
+Programming with Python,Scope and Libraries,Namespaces
+Programming with Python,Scope and Libraries,Global Variables
+Programming with Python,Scope and Libraries,Local Variables
+Programming with Python,Scope and Libraries,Math Module
+Programming with Python,Scope and Libraries,Random Module
+Programming with Python,Scope and Libraries,Map
+Programming with Python,Scope and Libraries,Filter
+Programming with Python,Scope and Libraries,Reduce
+Programming with Python,OOP,Classes and Objects
+Programming with Python,OOP,Instance Attributes
+Programming with Python,OOP,Class Attributes
+Programming with Python,OOP,Instance Methods
+Programming with Python,OOP,Class Methods
+Programming with Python,OOP,Static Methods
+Programming with Python,OOP,Abstract Classes
+Programming with Python,OOP,Abstract Methods
+Programming with Python,OOP,Operator Overloading
+Programming with Python,OOP,Method Overriding
+Programming with Python,OOP,Method Overloading
+Programming with Python,OOP,Class Polymorphism
+Programming with Python,Errors & Exceptions,Raising Exceptions
+Programming with Python,Errors & Exceptions,Handling Exceptions
+Programming with Python,Errors & Exceptions,Handling Multiple Exceptions
+Programming with Python,Date & Time,Date Class
+Programming with Python,Date & Time,Time Class
+Programming with Python,Date & Time,Datetime Class
+Programming with Python,Date & Time,Formatting Datetime
+Programming with Python,Date & Time,Parsing Datetime
+Programming with Python,Date & Time,Timedelta
+Programming with Python,File & Directory Management,Absolute Path
+Programming with Python,File & Directory Management,Relative Path
+Programming with Python,File & Directory Management,Creating Directories
+Programming with Python,File & Directory Management,Renaming and Moving Files
+Programming with Python,File & Directory Management,Listing Directory Contents
+Programming with Python,File & Directory Management,Copying Directories
+Programming with Python,File & Directory Management,Deleting Directories
+Programming with Python,Tkinter Apps,Tkinter Widgets
+Programming with Python,Tkinter Apps,Widget Properties
+Programming with Python,Tkinter Apps,Tkinter Events
+Programming with Python,Tkinter Apps,Menu Bar
