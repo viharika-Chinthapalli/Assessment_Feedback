@@ -162,6 +162,66 @@ Return JSON:
 """
 
 
+def _fallback_analysis(
+    ctx: dict,
+    strong_topics: list[dict],
+    weak_topics: list[dict],
+) -> dict:
+    """Deterministic coaching when the LLM returns invalid JSON."""
+    scores = ctx.get("scores") or {}
+    overall = scores.get("overall_score")
+    overall_max = scores.get("overall_max")
+    strong_names = [
+        f"{r.get('topic', '')} › {r.get('subtopic') or r.get('topic_area', '')}".strip(" ›")
+        for r in strong_topics[:5]
+    ]
+    weak_names = [
+        f"{r.get('topic', '')} › {r.get('subtopic') or r.get('topic_area', '')}".strip(" ›")
+        for r in weak_topics[:6]
+    ]
+    well = []
+    if strong_names:
+        well.append(
+            "You showed Advance-level strength on: " + "; ".join(strong_names) + "."
+        )
+    if overall is not None and overall_max is not None:
+        well.append(f"Overall you scored {overall} out of {overall_max} on this attempt.")
+    if not well:
+        well.append("Keep practising consistently — this attempt gives a clear baseline to improve from.")
+
+    lost = []
+    for name in weak_names:
+        lost.append(f"{name} needs focused revision based on this attempt.")
+    if not lost:
+        lost.append("No major topic gaps were flagged from the available rows.")
+
+    next_steps = [
+        f"Schedule short drills on: {name}." for name in weak_names[:4]
+    ] or ["Revisit one weak Topic › Subtopic daily with timed practice."]
+    next_steps.append(
+        "Use the topic table levels (Beginner / Intermediate / Advance / Not Attempted) "
+        "to prioritise Not Attempted and Beginner areas first."
+    )
+
+    return {
+        "result_line": (
+            f"Result — You scored {overall} out of {overall_max}. "
+            "Use the topic table below to guide your next practice block."
+        ),
+        "what_went_well": well,
+        "where_you_lost_marks": lost,
+        "what_to_work_on_next": next_steps,
+        "final_summary": (
+            "Focus on the Beginner and Not Attempted topics first, then consolidate "
+            "Intermediate areas with short daily drills. Steady practice on exact "
+            "Topic › Subtopic names will lift the next attempt."
+        ),
+        "data_limitations": [
+            "LLM coaching JSON was invalid; this report used score-based fallback text."
+        ],
+    }
+
+
 def _ensure_gap_coaching(analysis: dict, gaps: list[dict]) -> dict:
     """If the model skipped a not-attempted section, inject clear coaching bullets."""
     lost = list(analysis.get("where_you_lost_marks") or [])
@@ -265,10 +325,17 @@ def analyze_student(student: StudentData, provisional_status: str | None = None)
             "End with a clear practice plan students can follow topic-wise."
         ),
     }
-    result = chat_json(SYSTEM_PROMPT, json.dumps(user, ensure_ascii=False))
+    try:
+        result = chat_json(SYSTEM_PROMPT, json.dumps(user, ensure_ascii=False))
+        if not isinstance(result, dict):
+            raise ValueError("LLM returned non-object JSON")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[analyzer] LLM failed ({exc}); using score-based fallback coaching.", flush=True)
+        result = _fallback_analysis(ctx, strong_topics, weak_topics)
+
     result = _ensure_gap_coaching(result, ctx["section_gaps"])
     result["topic_rows"] = ctx["topic_rows_computed"]
     result["_scores"] = ctx["scores"]
     result["_mcq"] = ctx["mcq"]
-    result["_flags"] = ctx["data_flags"]
+    result["_flags"] = list(ctx["data_flags"] or [])
     return result

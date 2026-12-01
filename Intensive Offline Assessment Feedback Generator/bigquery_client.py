@@ -1,11 +1,16 @@
 """Read assessment submission rows from BigQuery via a service-account key.
 
 Credentials and table identifiers come from environment variables
-(see .env.example). Access is read-only.
+(see .env.example) or Streamlit secrets. Access is read-only.
+
+Auth options (first match wins):
+  1. BQ_SERVICE_ACCOUNT_JSON — full service-account JSON as a string
+  2. BQ_KEY_PATH — path to a local JSON key file
 """
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -40,15 +45,32 @@ TABLE_COLUMNS = (
 )
 
 
+def _service_account_info() -> dict[str, Any] | None:
+    raw = _env("BQ_SERVICE_ACCOUNT_JSON")
+    if not raw:
+        return None
+    try:
+        info = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            "BQ_SERVICE_ACCOUNT_JSON is not valid JSON. "
+            "Paste the full service-account key file contents."
+        ) from exc
+    if not isinstance(info, dict):
+        raise ValueError("BQ_SERVICE_ACCOUNT_JSON must be a JSON object.")
+    return info
+
+
 def bq_config() -> dict[str, str]:
-    key_path = _env("BQ_KEY_PATH")
     project_id = _env("BQ_PROJECT_ID")
     dataset_id = _env("BQ_DATASET_ID")
     table_id = _env("BQ_TABLE_ID", DEFAULT_TABLE_ID)
+    key_path = _env("BQ_KEY_PATH")
+    has_json = bool(_env("BQ_SERVICE_ACCOUNT_JSON"))
+
     missing = [
         name
         for name, val in (
-            ("BQ_KEY_PATH", key_path),
             ("BQ_PROJECT_ID", project_id),
             ("BQ_DATASET_ID", dataset_id),
         )
@@ -56,15 +78,23 @@ def bq_config() -> dict[str, str]:
     ]
     if missing:
         raise ValueError(
-            "BigQuery is not configured. Set these in .env: " + ", ".join(missing)
+            "BigQuery is not configured. Set these in .env or Streamlit secrets: "
+            + ", ".join(missing)
         )
-    path = Path(key_path)
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"BQ_KEY_PATH not found: {path}. Use the absolute path to the JSON key file."
+    if not has_json and not key_path:
+        raise ValueError(
+            "BigQuery credentials missing. Set BQ_SERVICE_ACCOUNT_JSON "
+            "(Streamlit Cloud) or BQ_KEY_PATH (local key file)."
         )
+    if key_path and not has_json:
+        path = Path(key_path)
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"BQ_KEY_PATH not found: {path}. Use the absolute path to the JSON key file."
+            )
+        key_path = str(path.resolve())
     return {
-        "key_path": str(path.resolve()),
+        "key_path": key_path,
         "project_id": project_id,
         "dataset_id": dataset_id,
         "table_id": table_id,
@@ -72,23 +102,25 @@ def bq_config() -> dict[str, str]:
     }
 
 
+def _credentials() -> service_account.Credentials:
+    info = _service_account_info()
+    if info is not None:
+        return service_account.Credentials.from_service_account_info(info)
+    cfg = bq_config()
+    return service_account.Credentials.from_service_account_file(cfg["key_path"])
+
+
 def get_bq_client() -> bigquery.Client:
     cfg = bq_config()
-    credentials = service_account.Credentials.from_service_account_file(cfg["key_path"])
-    return bigquery.Client(credentials=credentials, project=cfg["project_id"])
+    return bigquery.Client(credentials=_credentials(), project=cfg["project_id"])
 
 
 def list_datasets() -> list[str]:
     """List datasets visible to the service account in BQ_PROJECT_ID."""
-    key_path = _env("BQ_KEY_PATH")
     project_id = _env("BQ_PROJECT_ID")
-    if not key_path or not project_id:
-        raise ValueError("Set BQ_KEY_PATH and BQ_PROJECT_ID to list datasets.")
-    path = Path(key_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"BQ_KEY_PATH not found: {path}")
-    credentials = service_account.Credentials.from_service_account_file(str(path.resolve()))
-    client = bigquery.Client(credentials=credentials, project=project_id)
+    if not project_id:
+        raise ValueError("Set BQ_PROJECT_ID to list datasets.")
+    client = bigquery.Client(credentials=_credentials(), project=project_id)
     return [d.dataset_id for d in client.list_datasets()]
 
 

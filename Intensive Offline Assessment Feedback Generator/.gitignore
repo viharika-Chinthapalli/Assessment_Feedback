@@ -7,8 +7,10 @@ google-oauth-token.json
 credentials*.json
 secrets/*
 !secrets/.gitkeep
+.streamlit/secrets.toml
 __pycache__/
 .venv/
 venv/
 *.pyc
 outputs/
+feedback_cache/

@@ -28,21 +28,23 @@ PROVIDERS = {
         "key_env": "GROQ_API_KEY",
         "fallback_key_envs": ("GROQ_API_KEY_2", "GROQ_API_KEY_FALLBACK"),
     },
-    "gemini": {
-        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "model": "gemini-2.0-flash",
+    "claude": {
+        # Anthropic Messages via OpenAI-compatible Chat Completions endpoint
+        "base_url": "https://api.anthropic.com/v1/",
+        "model": "claude-sonnet-4-5",
         "max_tokens": 4000,
         "json_mode": False,
-        "key_env": "GEMINI_API_KEY",
-        "fallback_key_envs": ("GEMINI_API_KEY_2",),
+        "key_env": "ANTHROPIC_API_KEY",
+        "fallback_key_envs": ("CLAUDE_API_KEY",),
+        "default_headers": {"anthropic-version": "2023-06-01"},
     },
     "openrouter": {
         "base_url": "https://openrouter.ai/api/v1",
-        "model": "openai/gpt-4o-mini",
+        "model": "anthropic/claude-sonnet-4",
         "max_tokens": 4500,
         "json_mode": True,
-        "key_env": "OPENAI_API_KEY",
-        "fallback_key_envs": (),
+        "key_env": "OPENROUTER_API_KEY",
+        "fallback_key_envs": ("OPENAI_API_KEY",),
     },
     "openai": {
         "base_url": None,
@@ -116,8 +118,8 @@ def _resolve_config() -> dict:
     keys = _collect_keys(preset)
     if not keys:
         raise ValueError(
-            "No LLM API key found. Prefer LLM_PROVIDER=cursor + CURSOR_API_KEY, "
-            "or set GROQ_API_KEY / GEMINI_API_KEY."
+            "No LLM API key found. Set Cursor / Claude / OpenRouter / Groq key "
+            "in the UI (or ANTHROPIC_API_KEY / OPENROUTER_API_KEY / GROQ_API_KEY / CURSOR_API_KEY)."
         )
     preset["api_keys"] = keys
     preset["api_key"] = keys[0]
@@ -129,18 +131,75 @@ def get_model() -> str:
     return _resolve_config()["model"]
 
 
-def _parse_json(text: str) -> dict:
+def _extract_json_object(text: str) -> str:
+    """Pull the outermost {...} block from model output."""
     text = (text or "").strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        if match:
-            return json.loads(match.group(0))
-        raise
+    start = text.find("{")
+    end = text.rfind("}")
+    if start >= 0 and end > start:
+        return text[start : end + 1]
+    return text
+
+
+def _repair_json_text(raw: str) -> str:
+    """Best-effort fixes for common LLM JSON issues."""
+    s = raw
+    # Trailing commas before } or ]
+    s = re.sub(r",\s*([}\]])", r"\1", s)
+    # Smart quotes → plain
+    s = s.replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
+    # Python-ish literals
+    s = re.sub(r"\bNone\b", "null", s)
+    s = re.sub(r"\bTrue\b", "true", s)
+    s = re.sub(r"\bFalse\b", "false", s)
+    return s
+
+
+def _parse_json(text: str) -> dict:
+    candidates = []
+    stripped = (text or "").strip()
+    candidates.append(stripped)
+    extracted = _extract_json_object(stripped)
+    if extracted not in candidates:
+        candidates.append(extracted)
+    repaired = _repair_json_text(extracted)
+    if repaired not in candidates:
+        candidates.append(repaired)
+
+    last_err: Exception | None = None
+    for cand in candidates:
+        try:
+            obj = json.loads(cand)
+            if isinstance(obj, dict):
+                return obj
+            raise json.JSONDecodeError("Expected a JSON object", cand, 0)
+        except json.JSONDecodeError as exc:
+            last_err = exc
+            continue
+
+    # Last resort: truncate to last complete-looking string/array close then re-parse
+    blob = _repair_json_text(extracted)
+    for cut in range(len(blob), max(len(blob) - 800, 0), -1):
+        piece = blob[:cut].rstrip()
+        if not piece.endswith("}"):
+            # close open braces/brackets roughly
+            opens = piece.count("{") - piece.count("}")
+            bracks = piece.count("[") - piece.count("]")
+            piece = piece.rstrip(",") + ("]" * max(bracks, 0)) + ("}" * max(opens, 0))
+        try:
+            obj = json.loads(piece)
+            if isinstance(obj, dict):
+                print("[LLM] recovered truncated JSON via repair", flush=True)
+                return obj
+        except json.JSONDecodeError as exc:
+            last_err = exc
+            continue
+
+    assert last_err is not None
+    raise last_err
 
 
 def _is_retryable_key_error(exc: BaseException) -> bool:
@@ -277,18 +336,31 @@ def _chat_json_cursor(system: str, user: str) -> dict:
     except TypeError:
         options = AgentOptions(**options_kwargs)
 
-    async def _run():
-        return await AsyncAgent.prompt(prompt, options, client=client)
+    async def _run(p: str):
+        return await AsyncAgent.prompt(p, options, client=client)
 
     assert _cursor_loop is not None
-    result = _cursor_loop.run_until_complete(_run())
+    result = _cursor_loop.run_until_complete(_run(prompt))
     text = getattr(result, "result", None) or ""
     status = getattr(result, "status", None)
     if status and str(status) not in ("finished", "FINISHED", "RunStatus.finished"):
         print(f"[LLM] cursor run status={status}", flush=True)
     if not text:
         raise RuntimeError(f"Cursor agent returned empty result (status={status})")
-    return _parse_json(text)
+    try:
+        return _parse_json(text)
+    except json.JSONDecodeError as first_err:
+        print(f"[LLM] JSON parse failed ({first_err}); retrying once…", flush=True)
+        repair_prompt = (
+            "Fix the following into ONE valid JSON object only. "
+            "Keep the same keys/meaning. No markdown, no commentary.\n\n"
+            f"{_extract_json_object(text)[:12000]}"
+        )
+        result2 = _cursor_loop.run_until_complete(_run(repair_prompt))
+        text2 = getattr(result2, "result", None) or ""
+        if not text2:
+            raise first_err
+        return _parse_json(text2)
 
 
 def _chat_json_openai_compat(system: str, user: str, temperature: float) -> dict:
@@ -323,7 +395,13 @@ def _chat_json_openai_compat(system: str, user: str, temperature: float) -> dict
             f"[LLM] provider={cfg['name']} model={cfg['model']} {label}",
             flush=True,
         )
-        client = OpenAI(api_key=key, base_url=cfg.get("base_url") or None)
+        client_kwargs: dict[str, Any] = {
+            "api_key": key,
+            "base_url": cfg.get("base_url") or None,
+        }
+        if cfg.get("default_headers"):
+            client_kwargs["default_headers"] = cfg["default_headers"]
+        client = OpenAI(**client_kwargs)
         try:
             resp = client.chat.completions.create(**kwargs)
             _active_key_index = idx

@@ -57,7 +57,7 @@ CURSOR_MODEL=composer-2.5
 
 Or Groq / Gemini as in `.env.example`.
 
-## Run
+## Run (CLI)
 
 ```powershell
 # Inspect shared table
@@ -75,6 +75,19 @@ python main.py --source bigquery --output-sheet-url "SHEET_URL"
 # Legacy sheet source
 python main.py --source sheet --sheet-url "SHEET_URL" --sheet-name "Sheet1"
 ```
+
+## Run (UI — batch / week → Excel)
+
+```powershell
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+1. Set **LLM API** in the UI (**Cursor** / **Claude** / **OpenRouter** / **Groq**)
+2. Choose **Campus** (Madhapur uses **Batch**, Kukatpally uses **Month**) + **Week**
+3. **Generate HTML reports** (local files — no Google Drive quota)
+4. **Download HTML ZIP**; saved under `feedback_cache/` for reuse without regenerating
+
 
 Index CSV is always written under `outputs/`. Google Docs still need OAuth (`setup_google_oauth.py`).
 
