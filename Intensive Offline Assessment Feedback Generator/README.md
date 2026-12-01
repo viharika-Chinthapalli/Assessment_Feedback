@@ -1,110 +1,61 @@
 # Intensive Offline Assessment Feedback Generator
 
-Personalized student feedback for assessments with **MCQs**, **Coding**, and **Web Coding** (from `question_type`).
+Streamlit app: campus / batch|month / week → per-student **HTML feedback** pages (`?r=<uuid>`).
 
-**Default data source:** BigQuery table shared by the DA team (service account). Google Sheets remains available as a fallback. Feedback Docs still use Google OAuth.
-
-## BigQuery submissions table
-
-| Item | Value |
-|------|--------|
-| Table | `y_intensive_offline_users_topin_question_attempt_details` |
-| Access | Service account JSON key (read-only) |
-
-| Field | Role |
-|-------|------|
-| `user_id` | Group submissions per learner |
-| `organisation_assessment_id` | Assessment instance id |
-| `assessment_title` | Report branding |
-| `specific_tag` | Intensive Offline tag on report |
-| `question_id` | Dedup / tracking |
-| `questionattempt_user_score` | Per-question score |
-| `question_attempt_evaluation_result` | `CORRECT` / `INCORRECT` / `PARTIALLY_CORRECT` |
-| `question_type` | Maps to MCQ / Coding / Web Coding |
-| `section_attempt_id` | Section score grouping |
-| `user_section_score` | Preferred section total |
-| `section_attempt_start_datetime` | Assessment date |
-| `question_attempt_start_datetime` | Question start (coding) |
-| `question_content` | Topic inference + coaching |
+**Data:** BigQuery (`y_intensive_offline_users_topin_question_attempt_details`) via service account.
 
 ## Setup
 
 ```powershell
 cd "Intensive Offline Assessment Feedback Generator"
 pip install -r requirements.txt
+```
+
+Copy `.env.example` → `.env` and set BigQuery (`BQ_KEY_PATH`, `BQ_PROJECT_ID`, …).  
+Never commit the SA JSON (see `.gitignore` / `secrets/`).
+
+LLM keys are entered in the Streamlit UI (Cursor / Claude / OpenRouter / Groq).
+
+## Run (UI)
+
+```powershell
+python -m streamlit run app.py
+```
+
+1. Enter LLM API key  
+2. Campus + Batch/Month + Week → find assessments  
+3. Generate → preview table + optional “first 2 HTML” ZIP  
+4. Open a student page: `http://localhost:8501/?r=<uuid>`
+
+## Deploy (Streamlit Community Cloud)
+
+- Repo main file: `Intensive Offline Assessment Feedback Generator/app.py`  
+- Paste BigQuery secrets from `.streamlit/secrets.toml.example` (use `[gcp_service_account]`)
+
+## Google auth (optional / future)
+
+Kept in the repo for Docs or Sheets when you need them later:
+
+| File | Role |
+|------|------|
+| `google_auth.py` | OAuth token for Sheets + Docs + Drive |
+| `setup_google_oauth.py` | One-time browser sign-in |
+| `docs_client.py` / `styled_doc.py` | Create Google Docs |
+| `sheets_client.py` | Read/write Google Sheets |
+| `main.py` | CLI that can still write Docs / sheet index |
+
+```powershell
 python setup_google_oauth.py
-```
-
-Copy `.env.example` → `.env` and set:
-
-```
-DATA_SOURCE=bigquery
-BQ_KEY_PATH=C:\secure\partner-sa-key.json
-BQ_PROJECT_ID=<PROJECT_ID>
-BQ_DATASET_ID=<DATASET_ID>
-BQ_TABLE_ID=y_intensive_offline_users_topin_question_attempt_details
-```
-
-Never commit the service account JSON. Keep it outside the repo (or rely on `.gitignore`).
-
-### LLM
-
-```
-LLM_PROVIDER=cursor
-CURSOR_API_KEY=crsr_...
-CURSOR_MODEL=composer-2.5
-```
-
-Or Groq / Gemini as in `.env.example`.
-
-## Run (CLI)
-
-```powershell
-# Inspect shared table
-python main.py --list-tables
-python main.py --preview
-
-# Generate feedback from BigQuery
 python main.py --source bigquery --limit 2
-python main.py --source bigquery --assessment-id "ORG_ASSESSMENT_ID"
-python main.py --source bigquery --where "specific_tag = 'IO26_INTENSIVE_OFFLINE'" --limit 5
-
-# Optional: also write index tab to a Google Sheet
-python main.py --source bigquery --output-sheet-url "SHEET_URL"
-
-# Legacy sheet source
-python main.py --source sheet --sheet-url "SHEET_URL" --sheet-name "Sheet1"
 ```
 
-## Run (UI — batch / week → Excel)
-
-```powershell
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-1. Set **LLM API** in the UI (**Cursor** / **Claude** / **OpenRouter** / **Groq**)
-2. Choose **Campus** (Madhapur uses **Batch**, Kukatpally uses **Month**) + **Week**
-3. **Generate HTML reports** (local files — no Google Drive quota)
-4. **Download HTML ZIP**; saved under `feedback_cache/` for reuse without regenerating
-
-
-Index CSV is always written under `outputs/`. Google Docs still need OAuth (`setup_google_oauth.py`).
-
-## Scoring
-
-1. Prefer unique **`user_section_score`** per section attempt  
-2. Else sum of **`questionattempt_user_score`**  
-3. Else count of `CORRECT` evaluations  
-4. Per-question max marks are not in this BigQuery table — MCQ-style items fall back to 1 mark when deriving section max
-
-## Architecture
+## Core modules (UI path)
 
 | Module | Role |
 |--------|------|
-| `bigquery_client.py` | Service-account read of submissions |
-| `processor.py` | Group by user + question type, derive scores |
-| `topics.py` | Topic / subtopic from FINAL catalog |
-| `analyzer.py` | LLM coaching |
-| `feedback_builder.py` / `styled_doc.py` | Report + Doc |
-| `main.py` | CLI |
+| `app.py` | Streamlit UI + `?r=` routing |
+| `week_feedback_service.py` | Tag lookup, generate, cache |
+| `html_report.py` | Per-student HTML |
+| `bigquery_client.py` | SA BigQuery reads |
+| `analyzer.py` / `llm_client.py` | Coaching text |
+| `processor.py` / `topics.py` / `feedback_builder.py` | Scores + report content |

@@ -281,68 +281,6 @@ def _register_uuid(report_uuid: str, info: dict[str, Any]) -> None:
     index_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def create_sheet_index(
-    rows: list[dict[str, str]],
-    *,
-    display_name: str,
-    base_url: str,
-) -> dict[str, str] | None:
-    """Create a Google Spreadsheet and return its docs.google.com/spreadsheets URL.
-
-    Opens the Google sign-in browser automatically when the token is missing/expired.
-    """
-    from google_auth import get_credentials
-    from sheets_client import create_feedback_index_sheet
-
-    if not any((r.get("feedback_uuid") or "").strip() for r in rows):
-        return None
-    # Ensures oauth-client + token; may open browser once for local sign-in
-    get_credentials()
-    return create_feedback_index_sheet(rows, display_name=display_name, base_url=base_url)
-
-
-def build_excel_index_bytes(
-    rows: list[dict[str, str]],
-    *,
-    display_name: str = "",
-    base_url: str = "",
-) -> bytes | None:
-    """
-    Build an Excel (.xlsx) index sheet — open in Excel / Excel Online (sheet.new).
-    Columns: learner + UUID HTML feedback links.
-    """
-    if not rows:
-        return None
-    base = (base_url or "").rstrip("/")
-    data: list[dict[str, str]] = []
-    for i, row in enumerate(rows, start=1):
-        uid = (row.get("feedback_uuid") or "").strip()
-        link = (row.get("feedback_url") or "").strip()
-        if not link and uid:
-            link = public_report_url(uid, base)
-        data.append(
-            {
-                "#": str(i),
-                "Learner": str(row.get("user_name") or ""),
-                "User id": str(row.get("user_id") or ""),
-                "Overall score": str(row.get("overall_score") or ""),
-                "Out of": str(row.get("overall_max") or ""),
-                "Feedback UUID": uid,
-                "HTML feedback link": link,
-            }
-        )
-    df = pd.DataFrame(data)
-    buf = io.BytesIO()
-    sheet_name = "Feedback index"[:31]
-    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
-        df.to_excel(writer, index=False, sheet_name=sheet_name)
-        # Optional title row context via workbook properties only — keep sheet clean
-        ws = writer.sheets[sheet_name]
-        if display_name:
-            ws.sheet_properties.tabColor = "1B3A5F"
-    return buf.getvalue()
-
-
 def zip_html_reports(specific_tag: str) -> bytes | None:
     """Zip all HTML reports for a tag (for download)."""
     import zipfile
@@ -458,21 +396,11 @@ def get_cached_feedback(specific_tag: str) -> dict[str, Any] | None:
         specific_tag, str(meta.get("campus") or "")
     )
     safe_display = re.sub(r"[^A-Za-z0-9._-]+", "_", display_name)
-    index_path = paths["dir"] / "feedback_index.xlsx"
-    excel_index_bytes = index_path.read_bytes() if index_path.is_file() else None
-    if not excel_index_bytes and preview_rows:
-        excel_index_bytes = build_excel_index_bytes(
-            preview_rows,
-            display_name=display_name,
-            base_url=str(meta.get("base_url") or ""),
-        )
     return {
         "specific_tag": specific_tag,
         "display_name": display_name,
         "excel_bytes": excel_bytes,
         "excel_name": f"Feedback_{safe_display}.xlsx",
-        "excel_index_bytes": excel_index_bytes,
-        "excel_index_name": f"Feedback_index_{safe_display}.xlsx",
         "zip_bytes": zip_bytes,
         "zip_name": f"Feedback_HTML_{safe_display}.zip",
         "meta": meta,
@@ -480,7 +408,6 @@ def get_cached_feedback(specific_tag: str) -> dict[str, Any] | None:
         "generated_at": meta.get("generated_at") or "",
         "student_count": int(meta.get("student_count") or len(preview_rows) or 0),
         "html_count": html_count,
-        "sheet_index_url": meta.get("sheet_index_url") or "",
         "path": str(paths["excel"]),
     }
 
@@ -491,45 +418,36 @@ def save_cached_feedback(
     *,
     create_html: bool = True,
     campus: str = "",
-    sheet_index_url: str = "",
     base_url: str = "",
 ) -> dict[str, Any]:
-    """Persist Excel index + CSV + UUID HTML folder for later open/download."""
+    """Persist CSV + UUID HTML folder for later open/download."""
     import json
     from datetime import datetime, timezone
 
     paths = cache_paths(specific_tag)
     paths["dir"].mkdir(parents=True, exist_ok=True)
 
-    # Fill absolute feedback_url when base_url is known
     if base_url:
         for r in rows:
             uid = (r.get("feedback_uuid") or "").strip()
             if uid:
                 r["feedback_url"] = public_report_url(uid, base_url)
-    if sheet_index_url:
-        for r in rows:
-            r["sheet_index_url"] = sheet_index_url
 
     display_name = readable_feedback_label(specific_tag, campus)
     safe_display = re.sub(r"[^A-Za-z0-9._-]+", "_", display_name)
-    excel_index_bytes = build_excel_index_bytes(
-        rows, display_name=display_name, base_url=base_url
-    )
     excel_bytes = rows_to_excel_bytes(rows, include_full_document=False)
     paths["excel"].write_bytes(excel_bytes)
-    index_path = paths["dir"] / "feedback_index.xlsx"
-    if excel_index_bytes:
-        index_path.write_bytes(excel_index_bytes)
 
     headers = list(OUTPUT_HEADERS)
-    for extra in ("feedback_uuid", "feedback_url", "html_report_path", "sheet_index_url"):
+    for extra in ("feedback_uuid", "feedback_url", "html_report_path"):
         if extra not in headers:
             headers.append(extra)
     df = pd.DataFrame([{h: r.get(h, "") for h in headers} for r in rows])
     df.to_csv(paths["csv"], index=False, encoding="utf-8")
 
-    html_count = sum(1 for r in rows if (r.get("feedback_uuid") or r.get("html_report_path") or "").strip())
+    html_count = sum(
+        1 for r in rows if (r.get("feedback_uuid") or r.get("html_report_path") or "").strip()
+    )
     meta = {
         "specific_tag": specific_tag,
         "display_name": display_name,
@@ -537,11 +455,9 @@ def save_cached_feedback(
         "student_count": len(rows),
         "create_html": bool(create_html),
         "html_count": html_count,
-        "sheet_index_url": sheet_index_url or "",
         "base_url": (base_url or "").rstrip("/"),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "excel_file": paths["excel"].name,
-        "excel_index_file": index_path.name if excel_index_bytes else "",
         "csv_file": paths["csv"].name,
         "html_dir": "html",
     }
@@ -552,8 +468,6 @@ def save_cached_feedback(
         "display_name": display_name,
         "excel_bytes": excel_bytes,
         "excel_name": f"Feedback_{safe_display}.xlsx",
-        "excel_index_bytes": excel_index_bytes,
-        "excel_index_name": f"Feedback_index_{safe_display}.xlsx",
         "zip_bytes": zip_bytes,
         "zip_name": f"Feedback_HTML_{safe_display}.zip",
         "meta": meta,
@@ -561,7 +475,6 @@ def save_cached_feedback(
         "generated_at": meta["generated_at"],
         "student_count": len(rows),
         "html_count": html_count,
-        "sheet_index_url": sheet_index_url or "",
         "path": str(paths["excel"]),
     }
 

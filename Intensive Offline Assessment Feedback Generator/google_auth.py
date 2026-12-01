@@ -1,4 +1,9 @@
-"""Shared Google OAuth for Sheets + Docs + Drive."""
+"""Shared Google OAuth for Sheets + Docs + Drive.
+
+Kept for future use (CLI Docs/Sheets via `main.py`, `docs_client`, `sheets_client`).
+The Streamlit UI currently serves HTML UUID pages and does not require OAuth.
+One-time local setup when needed: `python setup_google_oauth.py`
+"""
 
 from __future__ import annotations
 

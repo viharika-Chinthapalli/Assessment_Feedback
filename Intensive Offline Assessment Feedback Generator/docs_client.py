@@ -1,4 +1,8 @@
-"""Create polished Google Docs from a styled .docx (Drive convert — no Docs API required)."""
+"""Create polished Google Docs from a styled .docx (Drive convert — no Docs API required).
+
+Optional / future path — used by `main.py` when generating Google Docs.
+Streamlit HTML reports do not call this module.
+"""
 
 from __future__ import annotations
 
