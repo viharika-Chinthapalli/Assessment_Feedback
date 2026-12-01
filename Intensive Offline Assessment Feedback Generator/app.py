@@ -31,6 +31,7 @@ def _apply_streamlit_secrets() -> None:
         "BQ_KEY_PATH",
         "BQ_SERVICE_ACCOUNT_JSON",
         "DATA_SOURCE",
+        "APP_PUBLIC_URL",
     ):
         if key in secrets and not os.environ.get(key):
             os.environ[key] = str(secrets[key]).strip()
@@ -57,8 +58,11 @@ from week_feedback_service import (  # noqa: E402
     generate_feedback_rows,
     get_cached_feedback,
     list_cached_feedbacks,
+    load_report_html_by_uuid,
+    public_report_url,
     readable_feedback_label,
     save_cached_feedback,
+    zip_html_reports_from_rows,
 )
 
 PROVIDERS = {
@@ -90,7 +94,34 @@ PROVIDERS = {
 
 
 def _html_count(rows: list[dict]) -> int:
-    return sum(1 for r in rows if (r.get("html_report_path") or "").strip())
+    return sum(
+        1
+        for r in rows
+        if (r.get("feedback_uuid") or r.get("html_report_path") or "").strip()
+    )
+
+
+def _app_base_url() -> str:
+    """Auto base for UUID links: APP_PUBLIC_URL secret/env, else request host, else localhost."""
+    env = (os.environ.get("APP_PUBLIC_URL") or "").strip().rstrip("/")
+    if env:
+        return env
+    try:
+        headers = getattr(st, "context", None)
+        if headers is not None:
+            h = headers.headers
+            origin = (h.get("origin") or "").strip().rstrip("/")
+            if origin.startswith("http"):
+                return origin
+            host = (h.get("x-forwarded-host") or h.get("host") or "").strip()
+            if host:
+                proto = (h.get("x-forwarded-proto") or "https").split(",")[0].strip()
+                if host.startswith("localhost") or host.startswith("127.0.0.1"):
+                    proto = "http"
+                return f"{proto}://{host}".rstrip("/")
+    except Exception:  # noqa: BLE001
+        pass
+    return "http://localhost:8501"
 
 
 st.set_page_config(
@@ -99,7 +130,23 @@ st.set_page_config(
     layout="centered",
 )
 
+# Public student route: /?r=<uuid> → HTML feedback page only
+_report_id = (st.query_params.get("r") or "").strip()
+if _report_id:
+    _html = load_report_html_by_uuid(_report_id)
+    if _html:
+        import streamlit.components.v1 as components
+
+        components.html(_html, height=1100, scrolling=True)
+        st.caption(f"Report id: `{_report_id}`")
+        st.stop()
+    st.error("Feedback page not found for this link. Ask your mentor to regenerate reports.")
+    st.stop()
+
 st.title("Intensive Offline Feedback")
+st.caption(
+    "Each student gets an HTML feedback page via a UUID link (`?r=<uuid>`)."
+)
 
 # --- LLM settings (so other teams can plug their own keys) ---
 with st.expander("LLM API settings (required for new generates)", expanded=True):
@@ -147,17 +194,17 @@ with st.sidebar:
             st.caption(
                 f"{item.get('student_count', 0)} students · {item.get('generated_at') or ''}"
             )
-            if st.button("Load HTML zip", key=f"load_{tag}"):
+            if st.button("Load saved week", key=f"load_{tag}"):
                 cached = get_cached_feedback(tag)
-                if cached and cached.get("zip_bytes"):
+                if cached and cached.get("preview_rows"):
                     st.session_state["result_rows"] = cached["preview_rows"]
-                    st.session_state["zip_bytes"] = cached["zip_bytes"]
-                    st.session_state["zip_name"] = cached["zip_name"]
+                    st.session_state["zip_bytes"] = cached.get("zip_bytes")
+                    st.session_state["zip_name"] = cached.get("zip_name")
                     st.session_state["from_cache"] = True
                     st.session_state["active_tag"] = label
-                    st.success("Loaded saved HTML reports.")
+                    st.success("Loaded saved reports.")
                 elif cached:
-                    st.warning("Cache exists but no HTML files were found. Regenerate.")
+                    st.warning("Cache exists but no reports found. Regenerate.")
                 else:
                     st.error("Cache missing.")
 
@@ -255,20 +302,20 @@ if matches is not None:
         )
         cached = get_cached_feedback(selected)
 
-        if cached and cached.get("zip_bytes"):
+        if cached and cached.get("preview_rows"):
             st.success(
-                f"Saved HTML reports found ({cached.get('html_count', 0)} files, "
-                f"{cached['generated_at']}). Download without regenerating."
+                f"Saved reports found ({cached.get('html_count', 0)} HTML pages, "
+                f"{cached['generated_at']}). Open links below without regenerating."
             )
             st.session_state["result_rows"] = cached["preview_rows"]
-            st.session_state["zip_bytes"] = cached["zip_bytes"]
-            st.session_state["zip_name"] = cached["zip_name"]
+            st.session_state["zip_bytes"] = cached.get("zip_bytes")
+            st.session_state["zip_name"] = cached.get("zip_name")
             st.session_state["from_cache"] = True
             st.session_state["active_tag"] = selected
 
-        gen_label = "Regenerate HTML reports" if cached else "Generate HTML reports"
+        gen_label = "Regenerate feedbacks" if cached else "Generate feedbacks"
         do_generate = st.button(gen_label, type="primary" if not cached else "secondary")
-        st.caption("Writes one HTML file per student under feedback_cache/ (no Google Drive).")
+        st.caption("Creates one HTML page per student (UUID route).")
 
         if do_generate:
             cfg = st.session_state.get("llm_cfg") or {
@@ -290,6 +337,7 @@ if matches is not None:
 
             progress = st.progress(0.0, text="Starting…")
             status = st.empty()
+            base = _app_base_url()
 
             def on_progress(i: int, total: int, user_id: str) -> None:
                 progress.progress(i / max(total, 1), text=f"Student {i}/{total}")
@@ -301,12 +349,14 @@ if matches is not None:
                     create_html=True,
                     limit=st.session_state.get("limit"),
                     progress_cb=on_progress,
+                    base_url=base,
                 )
                 saved = save_cached_feedback(
                     selected,
                     rows,
                     create_html=True,
                     campus=str(st.session_state.get("campus") or ""),
+                    base_url=base,
                 )
                 st.session_state["result_rows"] = saved["preview_rows"]
                 st.session_state["zip_bytes"] = saved.get("zip_bytes")
@@ -315,35 +365,42 @@ if matches is not None:
                 st.session_state["active_tag"] = selected
                 progress.progress(1.0, text="Done")
                 status.success(
-                    f"Created {saved.get('html_count', 0)} HTML report(s) for "
-                    f"{len(rows)} student(s). Download the zip below."
+                    f"Created {saved.get('html_count', 0)} HTML page(s)."
                 )
             except Exception as exc:  # noqa: BLE001
                 st.exception(exc)
 
-if st.session_state.get("zip_bytes"):
+rows = st.session_state.get("result_rows") or []
+if rows:
     st.divider()
     source = "saved" if st.session_state.get("from_cache") else "just generated"
-    rows = st.session_state.get("result_rows") or []
-    st.subheader(f"HTML reports ({source}) — {_html_count(rows)} file(s)")
-    st.download_button(
-        label="Download HTML reports (ZIP)",
-        data=st.session_state["zip_bytes"],
-        file_name=st.session_state.get("zip_name") or "Feedback_HTML.zip",
-        mime="application/zip",
-        type="primary",
-    )
-    st.caption("Unzip and open any .html file in a browser. Nothing is uploaded to Google Drive.")
-    st.dataframe(
-        [
+    st.subheader(f"Student feedbacks ({source}) — {_html_count(rows)} page(s)")
+
+    base = _app_base_url()
+    link_rows = []
+    for r in rows:
+        uid = (r.get("feedback_uuid") or "").strip()
+        url = (r.get("feedback_url") or "").strip()
+        if not url and uid:
+            url = public_report_url(uid, base)
+        link_rows.append(
             {
-                "user_id": r.get("user_id"),
                 "user_name": r.get("user_name"),
+                "user_id": r.get("user_id"),
                 "overall_score": r.get("overall_score"),
                 "overall_max": r.get("overall_max"),
-                "html_report_path": r.get("html_report_path"),
+                "feedback_uuid": uid,
+                "html_link": url,
             }
-            for r in rows[:50]
-        ],
-        use_container_width=True,
-    )
+        )
+    st.dataframe(link_rows, use_container_width=True)
+
+    sample_zip = zip_html_reports_from_rows(rows, limit=2)
+    if sample_zip:
+        st.download_button(
+            label="Download first 2 HTML feedbacks (ZIP)",
+            data=sample_zip,
+            file_name="Feedback_HTML_first_2.zip",
+            mime="application/zip",
+            help="Downloads only the first 2 student HTML pages for a quick check.",
+        )

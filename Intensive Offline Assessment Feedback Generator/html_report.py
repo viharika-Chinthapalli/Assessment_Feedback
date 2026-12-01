@@ -1,9 +1,10 @@
-"""Build a standalone HTML feedback page (no Google Drive required)."""
+"""Build a standalone HTML feedback page (UUID-routable; no Google Drive required)."""
 
 from __future__ import annotations
 
 import html
 import re
+import uuid
 from pathlib import Path
 
 from config import ASSESSMENT_META, Cutoffs
@@ -187,8 +188,20 @@ def write_feedback_html(
     analysis: dict,
     cutoffs: Cutoffs,
     output_dir: Path,
-) -> Path:
+    *,
+    report_uuid: str | None = None,
+) -> tuple[Path, str]:
+    """Write `{uuid}.html` and return (path, uuid)."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    path = output_dir / f"{_safe_filename(student.user_id)}.html"
+    uid = (report_uuid or "").strip() or str(uuid.uuid4())
+    # Keep a readable suffix in the filename for local browsing; routing uses uuid only.
+    path = output_dir / f"{uid}.html"
     path.write_text(build_feedback_html(student, analysis, cutoffs), encoding="utf-8")
-    return path
+    # Optional alias by user_id for humans opening the folder
+    alias = output_dir / f"{_safe_filename(student.user_id)}.html"
+    if alias.resolve() != path.resolve():
+        try:
+            alias.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+        except OSError:
+            pass
+    return path, uid
