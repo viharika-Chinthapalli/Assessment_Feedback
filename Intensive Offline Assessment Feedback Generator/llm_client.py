@@ -251,7 +251,13 @@ def _ensure_cursor_client():
     global _cursor_loop, _cursor_client, _cursor_work_dir
     import asyncio
 
-    from cursor_sdk.asyncio import AsyncClient
+    try:
+        from cursor_sdk.asyncio import AsyncClient
+    except ImportError as exc:
+        raise RuntimeError(
+            "cursor-sdk is not installed. On Streamlit Cloud use Claude, OpenRouter, or Groq. "
+            "Locally: pip install 'cursor-sdk>=1.4.0'"
+        ) from exc
 
     if _cursor_client is not None:
         return _cursor_client
@@ -309,8 +315,14 @@ def _chat_json_cursor(system: str, user: str) -> dict:
     """
     import asyncio
 
-    from cursor_sdk import AgentOptions, LocalAgentOptions
-    from cursor_sdk.asyncio import AsyncAgent
+    try:
+        from cursor_sdk import AgentOptions, LocalAgentOptions
+        from cursor_sdk.asyncio import AsyncAgent
+    except ImportError as exc:
+        raise RuntimeError(
+            "cursor-sdk is not installed. On Streamlit Cloud use Claude, OpenRouter, or Groq. "
+            "Locally: pip install 'cursor-sdk>=1.4.0'"
+        ) from exc
 
     cfg = _resolve_config()
     client = _ensure_cursor_client()
