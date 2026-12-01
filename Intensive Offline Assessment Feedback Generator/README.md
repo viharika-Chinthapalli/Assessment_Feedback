@@ -7,9 +7,12 @@ Streamlit app: campus / batch|month / week → per-student **HTML feedback** pag
 ## Setup
 
 ```powershell
-cd "Intensive Offline Assessment Feedback Generator"
+cd "Assessment_Feedback"
 pip install -r requirements.txt
+cd "Intensive Offline Assessment Feedback Generator"
 ```
+
+(`requirements.txt` lives at the **repo root** so Streamlit Cloud can install it — folder names with spaces break Cloud’s installer.)
 
 Copy `.env.example` → `.env` and set BigQuery (`BQ_KEY_PATH`, `BQ_PROJECT_ID`, …).  
 Never commit the SA JSON (see `.gitignore` / `secrets/`).
