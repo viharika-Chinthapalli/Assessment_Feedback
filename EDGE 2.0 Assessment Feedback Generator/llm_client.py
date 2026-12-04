@@ -61,7 +61,8 @@ _active_key_index: int = 0
 
 
 def _provider_name() -> str:
-    return os.environ.get("LLM_PROVIDER", "cursor").strip().lower() or "cursor"
+    # Prefer env; on Cloud without cursor-sdk, callers should set Claude/OpenRouter/Groq.
+    return os.environ.get("LLM_PROVIDER", "groq").strip().lower() or "groq"
 
 
 def _collect_keys(preset: dict) -> list[str]:

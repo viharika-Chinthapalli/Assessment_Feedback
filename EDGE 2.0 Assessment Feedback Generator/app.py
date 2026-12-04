@@ -31,6 +31,14 @@ def _apply_streamlit_secrets() -> None:
             "BQ_SERVICE_ACCOUNT_JSON",
             "DATA_SOURCE",
             "APP_PUBLIC_URL",
+            "LLM_PROVIDER",
+            "ANTHROPIC_API_KEY",
+            "OPENROUTER_API_KEY",
+            "GROQ_API_KEY",
+            "GROQ_API_KEY_2",
+            "CURSOR_API_KEY",
+            "CURSOR_MODEL",
+            "OPENAI_MODEL",
         ):
             if key in secrets and not os.environ.get(key):
                 os.environ[key] = str(secrets[key]).strip()
@@ -72,26 +80,57 @@ PROVIDERS = {
         "key_label": "Cursor API key",
         "supports_key2": False,
         "default_model": "composer-2.5",
+        "env_key": "CURSOR_API_KEY",
     },
     "claude": {
         "label": "Claude",
         "key_label": "Anthropic (Claude) API key",
         "supports_key2": False,
         "default_model": "claude-sonnet-4-5",
+        "env_key": "ANTHROPIC_API_KEY",
     },
     "openrouter": {
         "label": "OpenRouter",
         "key_label": "OpenRouter API key",
         "supports_key2": False,
         "default_model": "anthropic/claude-sonnet-4",
+        "env_key": "OPENROUTER_API_KEY",
     },
     "groq": {
         "label": "Groq",
         "key_label": "Groq API key",
         "supports_key2": True,
         "default_model": "openai/gpt-oss-120b",
+        "env_key": "GROQ_API_KEY",
     },
 }
+
+
+def _cursor_sdk_available() -> bool:
+    try:
+        import cursor_sdk  # noqa: F401
+
+        return True
+    except ImportError:
+        return False
+
+
+def _provider_options() -> list[str]:
+    keys = list(PROVIDERS.keys())
+    if not _cursor_sdk_available():
+        keys = [k for k in keys if k != "cursor"]
+    return keys
+
+
+def _default_provider_index(options: list[str]) -> int:
+    preferred = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
+    if preferred == "cursor" and not _cursor_sdk_available():
+        preferred = "groq"
+    if preferred in options:
+        return options.index(preferred)
+    if "groq" in options:
+        return options.index("groq")
+    return 0
 
 
 def _html_count(rows: list[dict]) -> int:
@@ -148,29 +187,37 @@ st.caption(
 )
 
 with st.expander("LLM API settings (required for new generates)", expanded=True):
-    st.markdown(
-        "Use **Cursor**, **Claude**, **OpenRouter**, or **Groq** to generate narrative feedback."
-    )
+    provider_options = _provider_options()
+    if not _cursor_sdk_available():
+        st.info(
+            "Cursor is unavailable on Streamlit Cloud. Use **Claude**, **OpenRouter**, or **Groq** "
+            "(set the key here or in App secrets)."
+        )
+    else:
+        st.markdown(
+            "Use **Cursor**, **Claude**, **OpenRouter**, or **Groq** to generate narrative feedback."
+        )
     provider = st.selectbox(
         "Provider",
-        options=list(PROVIDERS.keys()),
+        options=provider_options,
         format_func=lambda k: PROVIDERS[k]["label"],
-        index=0,
+        index=_default_provider_index(provider_options),
         key="llm_provider",
     )
     meta = PROVIDERS[provider]
+    prefilled = (os.environ.get(meta["env_key"]) or "").strip()
     api_key = st.text_input(
         meta["key_label"],
-        value="",
+        value=prefilled,
         type="password",
-        help="Not saved to the repo.",
+        help="Not saved to the repo. Can also set via Streamlit secrets.",
         key=f"api_key_{provider}",
     )
     api_key_2 = ""
     if meta["supports_key2"]:
         api_key_2 = st.text_input(
             "Groq API key #2 (optional failover)",
-            value="",
+            value=(os.environ.get("GROQ_API_KEY_2") or "").strip(),
             type="password",
             key="api_key_groq_2",
         )
