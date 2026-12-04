@@ -21,30 +21,33 @@ def _apply_streamlit_secrets() -> None:
     """Map Streamlit Cloud / local secrets.toml into env vars (never overwrite set values)."""
     try:
         secrets = st.secrets
+        # Newer Streamlit raises StreamlitSecretNotFoundError on __contains__/get
+        # when no secrets.toml exists — keep the whole block guarded.
+        for key in (
+            "BQ_PROJECT_ID",
+            "BQ_DATASET_ID",
+            "BQ_TABLE_ID",
+            "BQ_KEY_PATH",
+            "BQ_SERVICE_ACCOUNT_JSON",
+            "DATA_SOURCE",
+            "APP_PUBLIC_URL",
+        ):
+            if key in secrets and not os.environ.get(key):
+                os.environ[key] = str(secrets[key]).strip()
+
+        if "BQ_SERVICE_ACCOUNT_JSON" not in os.environ and "gcp_service_account" in secrets:
+            import json
+
+            os.environ["BQ_SERVICE_ACCOUNT_JSON"] = json.dumps(
+                dict(secrets["gcp_service_account"])
+            )
+
+        if not os.environ.get("BQ_PROJECT_ID") and "gcp_service_account" in secrets:
+            project = dict(secrets["gcp_service_account"]).get("project_id")
+            if project:
+                os.environ["BQ_PROJECT_ID"] = str(project)
     except Exception:  # noqa: BLE001
         return
-
-    for key in (
-        "BQ_PROJECT_ID",
-        "BQ_DATASET_ID",
-        "BQ_TABLE_ID",
-        "BQ_KEY_PATH",
-        "BQ_SERVICE_ACCOUNT_JSON",
-        "DATA_SOURCE",
-        "APP_PUBLIC_URL",
-    ):
-        if key in secrets and not os.environ.get(key):
-            os.environ[key] = str(secrets[key]).strip()
-
-    if "BQ_SERVICE_ACCOUNT_JSON" not in os.environ and "gcp_service_account" in secrets:
-        import json
-
-        os.environ["BQ_SERVICE_ACCOUNT_JSON"] = json.dumps(dict(secrets["gcp_service_account"]))
-
-    if not os.environ.get("BQ_PROJECT_ID") and "gcp_service_account" in secrets:
-        project = dict(secrets["gcp_service_account"]).get("project_id")
-        if project:
-            os.environ["BQ_PROJECT_ID"] = str(project)
 
 
 _apply_streamlit_secrets()

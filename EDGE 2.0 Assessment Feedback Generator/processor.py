@@ -104,6 +104,8 @@ def _norm(s: str) -> str:
 
 def _is_mcq_type(question_type: str) -> bool:
     key = _norm(question_type).replace(" ", "_").replace("-", "_")
+    if key in ("multiple_choice", "multiplechoice"):
+        return True
     return key == "mcq" or "mcq" in key
 
 
@@ -200,7 +202,14 @@ def group_students(rows: list[dict[str, str]]) -> list[StudentData]:
 
     students: list[StudentData] = []
     for user_id, user_rows in by_user.items():
-        name = _get(user_rows[0], "user_name") or "Unknown"
+        name = _get(
+            user_rows[0],
+            "user_name",
+            "User Name",
+            "learner_name",
+        )
+        if not name or name.lower() in ("unknown", "none"):
+            name = user_id[:12] + ("…" if len(user_id) > 12 else "")
         student = StudentData(user_id=user_id, user_name=name)
 
         coding_score_values: dict[str, list[float]] = defaultdict(list)
@@ -210,15 +219,37 @@ def group_students(rows: list[dict[str, str]]) -> list[StudentData]:
         for row in user_rows:
             q_type = _get(row, "question_type")
             content = _get(row, "question_content")
-            score = _parse_score(_get(row, "user_exam_attempt_score"))
+            score = _parse_score(
+                _get(
+                    row,
+                    "user_exam_attempt_score",
+                    "user_section_score",
+                    "User Section Score",
+                )
+            )
+            sub_dt = _get(
+                row,
+                "submission_datetime",
+                "question_attempt_start_datetime",
+                "section_attempt_start_datetime",
+            )
             rec = QuestionRecord(
                 question_id=_get(row, "question_id"),
                 question_content=content,
                 question_type_raw=q_type,
                 section="",  # filled below
-                evaluation_result=_get(row, "candidate_evaluation_result"),
-                response_options=_get(row, "candidate_response_options"),
-                submission_datetime=_get(row, "submission_datetime"),
+                evaluation_result=_get(
+                    row,
+                    "candidate_evaluation_result",
+                    "question_attempt_evaluation_result",
+                    "Question Attempt Evaluation Result",
+                ),
+                response_options=_get(
+                    row,
+                    "candidate_response_options",
+                    "response_options",
+                ),
+                submission_datetime=sub_dt,
                 code_content=_get(row, "code_content"),
                 code_language=_get(row, "code_language"),
                 sheet_section_score=score,
@@ -305,7 +336,9 @@ def group_students(rows: list[dict[str, str]]) -> list[StudentData]:
             sec.score = sheet_score
             sec.score_inconsistent = inconsistent
             if sheet_score is None:
-                sec.flags.append("Section score missing (user_exam_attempt_score empty)")
+                sec.flags.append(
+                    "Section score missing (user_section_score / user_exam_attempt_score empty)"
+                )
             elif inconsistent:
                 sec.flags.append(
                     f"Inconsistent section scores across rows — using {sheet_score}"

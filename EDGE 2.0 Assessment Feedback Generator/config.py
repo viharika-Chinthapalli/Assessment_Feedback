@@ -69,11 +69,13 @@ DISPLAY_SECTIONS = [
     },
 ]
 
-# Sheet question_type → coding sections
+# Sheet / BigQuery question_type → coding sections
 QUESTION_TYPE_MAP = {
     "dsa_coding": DSA_CODING,
     "sql_coding": SQL_CODING,
-    "mcq": "MCQ",  # further split by content
+    "coding": DSA_CODING,
+    "multiple_choice": "MCQ",  # further split by content
+    "mcq": "MCQ",
 }
 
 

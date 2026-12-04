@@ -1,0 +1,16 @@
+.env
+oauth-client.json
+google-oauth-token.json
+*-sa-key.json
+*service_account*.json
+*service-account*.json
+credentials*.json
+secrets/*
+!secrets/.gitkeep
+.streamlit/secrets.toml
+__pycache__/
+.venv/
+venv/
+*.pyc
+outputs/
+feedback_cache/
