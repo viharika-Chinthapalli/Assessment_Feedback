@@ -61,8 +61,7 @@ _active_key_index: int = 0
 
 
 def _provider_name() -> str:
-    # Prefer env; on Cloud without cursor-sdk, callers should set Claude/OpenRouter/Groq.
-    return os.environ.get("LLM_PROVIDER", "groq").strip().lower() or "groq"
+    return os.environ.get("LLM_PROVIDER", "cursor").strip().lower() or "cursor"
 
 
 def _collect_keys(preset: dict) -> list[str]:
@@ -256,8 +255,8 @@ def _ensure_cursor_client():
         from cursor_sdk.asyncio import AsyncClient
     except ImportError as exc:
         raise RuntimeError(
-            "cursor-sdk is not installed. On Streamlit Cloud use Claude, OpenRouter, or Groq. "
-            "Locally: pip install 'cursor-sdk>=1.4.0'"
+            "cursor-sdk is not installed. Add cursor-sdk to requirements and redeploy, "
+            "or switch provider to Claude, OpenRouter, or Groq."
         ) from exc
 
     if _cursor_client is not None:
@@ -321,8 +320,8 @@ def _chat_json_cursor(system: str, user: str) -> dict:
         from cursor_sdk.asyncio import AsyncAgent
     except ImportError as exc:
         raise RuntimeError(
-            "cursor-sdk is not installed. On Streamlit Cloud use Claude, OpenRouter, or Groq. "
-            "Locally: pip install 'cursor-sdk>=1.4.0'"
+            "cursor-sdk is not installed. Add cursor-sdk to requirements and redeploy, "
+            "or switch provider to Claude, OpenRouter, or Groq."
         ) from exc
 
     cfg = _resolve_config()

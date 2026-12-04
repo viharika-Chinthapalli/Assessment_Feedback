@@ -116,20 +116,14 @@ def _cursor_sdk_available() -> bool:
 
 
 def _provider_options() -> list[str]:
-    keys = list(PROVIDERS.keys())
-    if not _cursor_sdk_available():
-        keys = [k for k in keys if k != "cursor"]
-    return keys
+    # Always list Cursor; Cloud installs cursor-sdk via root requirements.txt.
+    return list(PROVIDERS.keys())
 
 
 def _default_provider_index(options: list[str]) -> int:
-    preferred = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
-    if preferred == "cursor" and not _cursor_sdk_available():
-        preferred = "groq"
+    preferred = (os.environ.get("LLM_PROVIDER") or "cursor").strip().lower()
     if preferred in options:
         return options.index(preferred)
-    if "groq" in options:
-        return options.index("groq")
     return 0
 
 
@@ -188,14 +182,13 @@ st.caption(
 
 with st.expander("LLM API settings (required for new generates)", expanded=True):
     provider_options = _provider_options()
+    st.markdown(
+        "Use **Cursor**, **Claude**, **OpenRouter**, or **Groq** to generate narrative feedback."
+    )
     if not _cursor_sdk_available():
-        st.info(
-            "Cursor is unavailable on Streamlit Cloud. Use **Claude**, **OpenRouter**, or **Groq** "
-            "(set the key here or in App secrets)."
-        )
-    else:
-        st.markdown(
-            "Use **Cursor**, **Claude**, **OpenRouter**, or **Groq** to generate narrative feedback."
+        st.caption(
+            "cursor-sdk is not installed in this environment yet — pick Claude/OpenRouter/Groq "
+            "or wait for Cloud to finish installing dependencies."
         )
     provider = st.selectbox(
         "Provider",
