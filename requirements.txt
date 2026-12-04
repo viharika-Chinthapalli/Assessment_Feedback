@@ -1,4 +1,4 @@
-# Shared deps for Intensive Offline + edge_assessment_feedback (Streamlit Cloud)
+# Shared deps for Intensive Offline + EDGE 2.0 (Streamlit Cloud)
 # Streamlit Community Cloud–friendly pins (loose enough for Python 3.11/3.12)
 python-dotenv>=1.0.1
 openai>=1.58.0,<2
