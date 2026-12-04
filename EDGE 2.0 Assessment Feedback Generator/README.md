@@ -21,3 +21,5 @@ python -m streamlit run app.py
 
 - `specific_tag` is the **college / university** name, not batch/week
 - `question_type`: `MULTIPLE_CHOICE`, `CODING`, `SQL_CODING` → DSA / SQL / CS sections
+- Only attempts on/after **31 Jul 2026** (Edge 2.0 start; override with `EDGE_DATA_START_DATE`)
+- BigQuery source syncs about every **24 hours**

@@ -13,7 +13,13 @@ from google.cloud import bigquery
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from bigquery_client import bq_config, get_bq_client, read_submissions  # noqa: E402
+from bigquery_client import (  # noqa: E402
+    bq_config,
+    edge_data_start_date,
+    edge_data_start_sql,
+    get_bq_client,
+    read_submissions,
+)
 from feedback_builder import OUTPUT_HEADERS, build_feedback_document, build_output_row
 from analyzer import analyze_student
 from config import Cutoffs
@@ -71,6 +77,7 @@ def find_matching_tags(
       COUNT(*) AS row_count
     FROM `{full}`
     WHERE UPPER(specific_tag) LIKE @search
+      AND {edge_data_start_sql()}
       {title_clause}
     GROUP BY specific_tag
     ORDER BY users DESC
@@ -95,6 +102,7 @@ def list_distinct_assessment_titles(specific_tag: str) -> list[str]:
     FROM `{cfg['full_table']}`
     WHERE specific_tag = '{tag}'
       AND assessment_title IS NOT NULL
+      AND {edge_data_start_sql()}
     ORDER BY assessment_title
     """
     df = client.query(sql).to_dataframe()

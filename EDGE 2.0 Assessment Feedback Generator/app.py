@@ -31,6 +31,7 @@ def _apply_streamlit_secrets() -> None:
             "BQ_SERVICE_ACCOUNT_JSON",
             "DATA_SOURCE",
             "APP_PUBLIC_URL",
+            "EDGE_DATA_START_DATE",
             "LLM_PROVIDER",
             "ANTHROPIC_API_KEY",
             "OPENROUTER_API_KEY",
@@ -60,6 +61,7 @@ def _apply_streamlit_secrets() -> None:
 
 _apply_streamlit_secrets()
 
+from bigquery_client import edge_data_start_date  # noqa: E402
 from week_feedback_service import (  # noqa: E402
     apply_llm_settings,
     find_matching_tags,
@@ -176,8 +178,17 @@ if _report_id:
     st.stop()
 
 st.title("EDGE 2.0 Assessment Feedback")
+_start = edge_data_start_date()
+try:
+    _start_label = __import__("datetime").date.fromisoformat(_start).strftime("%d %b %Y")
+except ValueError:
+    _start_label = _start
 st.caption(
     "Search by college (BigQuery `specific_tag`). Each student gets a UUID link (`?r=<uuid>`)."
+)
+st.info(
+    f"**Edge 2.0 window:** attempts from **{_start_label}** onwards "
+    f"(Edge 2.0 start). Source data refreshes about every **24 hours**."
 )
 
 with st.expander("LLM API settings (required for new generates)", expanded=True):

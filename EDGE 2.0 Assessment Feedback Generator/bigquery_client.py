@@ -18,6 +18,30 @@ def _env(name: str, default: str = "") -> str:
 
 DEFAULT_TABLE_ID = "y_nxtwave_edge_users_topin_question_attempt_details"
 
+# Edge 2.0 assessments started on this date — ignore earlier rows in the shared table.
+DEFAULT_EDGE_DATA_START_DATE = "2026-07-31"
+
+
+def edge_data_start_date() -> str:
+    """ISO date (YYYY-MM-DD) from which Edge 2.0 attempts are valid."""
+    return _env("EDGE_DATA_START_DATE", DEFAULT_EDGE_DATA_START_DATE) or DEFAULT_EDGE_DATA_START_DATE
+
+
+def edge_data_start_sql(alias: str = "") -> str:
+    """
+    SQL predicate: attempt on/after Edge 2.0 start (section time, else question time).
+    Prefixed with AND when used after an existing WHERE clause fragment.
+    """
+    prefix = f"{alias}." if alias else ""
+    start = edge_data_start_date()
+    return (
+        f"DATE(COALESCE("
+        f"{prefix}section_attempt_start_datetime, "
+        f"{prefix}question_attempt_start_datetime"
+        f")) >= DATE('{start}')"
+    )
+
+
 TABLE_COLUMNS = (
     "user_id",
     "organisation_assessment_id",
@@ -172,6 +196,8 @@ def read_submissions(
         )
     if where_sql:
         clauses.append(f"({where_sql})")
+    # Always scope to Edge 2.0 window (table may contain older shared rows).
+    clauses.append(edge_data_start_sql())
     if clauses:
         query += " WHERE " + " AND ".join(clauses)
     if limit is not None and limit > 0:
