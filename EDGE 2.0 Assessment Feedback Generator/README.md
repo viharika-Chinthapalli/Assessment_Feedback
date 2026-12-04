@@ -6,15 +6,15 @@ Streamlit app that reads **NXTWAVE EDGE** attempt rows from BigQuery (`y_nxtwave
 
 ```bash
 cd "EDGE 2.0 Assessment Feedback Generator"
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 # Copy .env.example → .env and set BQ_KEY_PATH (or use Streamlit secrets on Cloud)
 python -m streamlit run app.py
 ```
 
 ## Streamlit Cloud
 
-- **Entrypoint:** `EDGE 2.0 Assessment Feedback Generator/app.py` (repo root is `Assessment_Feedback`)
-- Prefer a root `requirements.txt` if the folder path with spaces breaks Cloud installs
+- **Entrypoint:** `EDGE 2.0 Assessment Feedback Generator/app.py`
+- **Dependencies:** repo-root `requirements.txt` only (no nested file — folder spaces break Cloud pip)
 - Set `[gcp_service_account]` and `BQ_TABLE_ID=y_nxtwave_edge_users_topin_question_attempt_details` in app secrets (see `.streamlit/secrets.toml.example`)
 
 ## Data notes
