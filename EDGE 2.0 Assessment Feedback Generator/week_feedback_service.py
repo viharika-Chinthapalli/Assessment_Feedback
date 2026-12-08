@@ -133,26 +133,25 @@ def apply_llm_settings(
     key2 = _clean(api_key_2)
     model = (model or "").strip()
 
+    # Always overwrite from the UI paste (clear stale secrets/env keys).
     if provider == "cursor":
-        if key:
-            os.environ["CURSOR_API_KEY"] = key
+        os.environ["CURSOR_API_KEY"] = key
         if model:
             os.environ["CURSOR_MODEL"] = model
     elif provider == "groq":
-        if key:
-            os.environ["GROQ_API_KEY"] = key
+        os.environ["GROQ_API_KEY"] = key
         if key2:
             os.environ["GROQ_API_KEY_2"] = key2
+        elif "GROQ_API_KEY_2" in os.environ:
+            del os.environ["GROQ_API_KEY_2"]
         if model:
             os.environ["OPENAI_MODEL"] = model
     elif provider == "claude":
-        if key:
-            os.environ["ANTHROPIC_API_KEY"] = key
+        os.environ["ANTHROPIC_API_KEY"] = key
         if model:
             os.environ["OPENAI_MODEL"] = model
     elif provider == "openrouter":
-        if key:
-            os.environ["OPENROUTER_API_KEY"] = key
+        os.environ["OPENROUTER_API_KEY"] = key
         if model:
             os.environ["OPENAI_MODEL"] = model
     reset_key_rotation()

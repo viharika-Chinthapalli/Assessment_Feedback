@@ -32,12 +32,8 @@ def _apply_streamlit_secrets() -> None:
             "DATA_SOURCE",
             "APP_PUBLIC_URL",
             "EDGE_DATA_START_DATE",
+            # LLM keys are entered in the UI (not loaded from secrets into env).
             "LLM_PROVIDER",
-            "ANTHROPIC_API_KEY",
-            "OPENROUTER_API_KEY",
-            "GROQ_API_KEY",
-            "GROQ_API_KEY_2",
-            "CURSOR_API_KEY",
             "CURSOR_MODEL",
             "OPENAI_MODEL",
         ):
@@ -82,28 +78,24 @@ PROVIDERS = {
         "key_label": "Cursor API key",
         "supports_key2": False,
         "default_model": "composer-2.5",
-        "env_key": "CURSOR_API_KEY",
     },
     "claude": {
         "label": "Claude",
         "key_label": "Anthropic (Claude) API key",
         "supports_key2": False,
         "default_model": "claude-sonnet-4-5",
-        "env_key": "ANTHROPIC_API_KEY",
     },
     "openrouter": {
         "label": "OpenRouter",
         "key_label": "OpenRouter API key",
         "supports_key2": False,
         "default_model": "anthropic/claude-sonnet-4",
-        "env_key": "OPENROUTER_API_KEY",
     },
     "groq": {
         "label": "Groq",
         "key_label": "Groq API key",
         "supports_key2": True,
         "default_model": "openai/gpt-oss-120b",
-        "env_key": "GROQ_API_KEY",
     },
 }
 
@@ -209,21 +201,20 @@ with st.expander("LLM API settings (required for new generates)", expanded=True)
         key="llm_provider",
     )
     meta = PROVIDERS[provider]
-    prefilled = (os.environ.get(meta["env_key"]) or "").strip()
     api_key = st.text_input(
         meta["key_label"],
-        value=prefilled,
+        value="",
         type="password",
-        help="Not saved to the repo. Can also set via Streamlit secrets.",
-        key=f"api_key_{provider}",
+        help="Paste your key each session. Not saved to the repo.",
+        key=f"api_key_paste_{provider}",
     )
     api_key_2 = ""
     if meta["supports_key2"]:
         api_key_2 = st.text_input(
             "Groq API key #2 (optional failover)",
-            value=(os.environ.get("GROQ_API_KEY_2") or "").strip(),
+            value="",
             type="password",
-            key="api_key_groq_2",
+            key="api_key_paste_groq_2",
         )
     model = st.text_input("Model (optional)", value=meta["default_model"])
 
