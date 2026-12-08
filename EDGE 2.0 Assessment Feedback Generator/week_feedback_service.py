@@ -122,8 +122,15 @@ def apply_llm_settings(
 
     provider = (provider or "groq").strip().lower()
     os.environ["LLM_PROVIDER"] = provider
-    key = (api_key or "").strip()
-    key2 = (api_key_2 or "").strip()
+
+    def _clean(raw: str) -> str:
+        value = (raw or "").strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1].strip()
+        return value
+
+    key = _clean(api_key)
+    key2 = _clean(api_key_2)
     model = (model or "").strip()
 
     if provider == "cursor":

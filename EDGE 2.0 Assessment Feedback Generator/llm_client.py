@@ -64,12 +64,44 @@ def _provider_name() -> str:
     return os.environ.get("LLM_PROVIDER", "cursor").strip().lower() or "cursor"
 
 
+def _sanitize_api_key(raw: str) -> str:
+    """Strip whitespace / wrapping quotes that often sneak in from secrets.toml paste."""
+    key = (raw or "").strip()
+    if len(key) >= 2 and key[0] == key[-1] and key[0] in ("'", '"'):
+        key = key[1:-1].strip()
+    return key
+
+
+def _cursor_key_looks_invalid(key: str) -> str | None:
+    """Return a human reason if the key is clearly unusable; else None."""
+    if not key:
+        return "CURSOR_API_KEY is empty."
+    lowered = key.lower()
+    if "your_key" in lowered or key in ("crsr_", "crsr_…", "crsr_..."):
+        return "CURSOR_API_KEY looks like a placeholder, not a real secret."
+    # Dashboard table shows masked values like crsr_…c413 — those always 401.
+    if "…" in key or "..." in key:
+        return (
+            "CURSOR_API_KEY looks masked/truncated. Copy the full secret once "
+            "from the create-key dialog at https://cursor.com/dashboard/api "
+            "(the table only shows a masked value)."
+        )
+    if not key.startswith("crsr_"):
+        return (
+            "CURSOR_API_KEY should start with 'crsr_'. Create a User API Key at "
+            "https://cursor.com/dashboard/api"
+        )
+    if len(key) < 20:
+        return "CURSOR_API_KEY is too short — paste the full secret, not the masked table value."
+    return None
+
+
 def _collect_keys(preset: dict) -> list[str]:
     keys: list[str] = []
     seen: set[str] = set()
 
     def add(raw: str) -> None:
-        for part in re.split(r"[,;\s]+", (raw or "").strip()):
+        for part in re.split(r"[,;\s]+", _sanitize_api_key(raw)):
             part = part.strip()
             if part and part not in seen:
                 seen.add(part)
@@ -88,11 +120,13 @@ def _collect_keys(preset: dict) -> list[str]:
 def _resolve_config() -> dict:
     name = _provider_name()
     if name == "cursor":
-        key = os.environ.get("CURSOR_API_KEY", "").strip()
-        if not key:
+        key = _sanitize_api_key(os.environ.get("CURSOR_API_KEY", ""))
+        bad = _cursor_key_looks_invalid(key)
+        if bad:
             raise ValueError(
-                "CURSOR_API_KEY is required when LLM_PROVIDER=cursor. "
-                "Create one at https://cursor.com/dashboard/api"
+                f"{bad} Create a new User API Key at https://cursor.com/dashboard/api, "
+                "copy the full secret from the create dialog (shown once), then paste it "
+                "in the app LLM settings or Streamlit Secrets as CURSOR_API_KEY."
             )
         model = (
             os.environ.get("CURSOR_MODEL", "").strip()
@@ -352,7 +386,19 @@ def _chat_json_cursor(system: str, user: str) -> dict:
         return await AsyncAgent.prompt(p, options, client=client)
 
     assert _cursor_loop is not None
-    result = _cursor_loop.run_until_complete(_run(prompt))
+    try:
+        result = _cursor_loop.run_until_complete(_run(prompt))
+    except Exception as exc:  # noqa: BLE001
+        msg = str(exc).lower()
+        if "invalid user api key" in msg or "unauthenticated" in msg or "authentication" in msg:
+            raise RuntimeError(
+                "Cursor rejected the API key (Invalid User API Key). "
+                "Create a new User API Key at https://cursor.com/dashboard/api, "
+                "copy the FULL secret from the create dialog (not the masked table value), "
+                "and paste it into LLM settings or Streamlit Secrets as CURSOR_API_KEY. "
+                "Or switch provider to Claude / OpenRouter / Groq."
+            ) from exc
+        raise
     text = getattr(result, "result", None) or ""
     status = getattr(result, "status", None)
     if status and str(status) not in ("finished", "FINISHED", "RunStatus.finished"):
