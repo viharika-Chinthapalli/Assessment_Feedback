@@ -131,46 +131,51 @@ def build_analysis_context(student: StudentData) -> dict:
     }
 
 
-SYSTEM_PROMPT = """You write clear, motivating Nxtwave Academy Offline Assessment feedback.
-
-Goal: After this competency assessment, the learner must understand — topic by topic —
-what went well, where they lagged, and exactly what to practice next.
+SYSTEM_PROMPT = """You write polished Nxtwave Academy Offline Assessment coaching feedback.
 
 Rules (critical):
-- Use ONLY score_snapshot, topic_rows_computed, weak_or_missing_topics, strong_topics,
+- Use ONLY score_snapshot, topic_rows_computed levels, weak_or_missing_topics, strong_topics,
   coding signals, and MCQ counts. Do not invent scores.
 - Never quote full questions, options, IDs, or code.
-- Topic and Subtopic must be EXACT values from topic_rows_computed.
-  Refer to them as "Topic › Subtopic" (e.g. React › React Hooks, HTML & CSS › CSS Flexbox,
-  JavaScript › JS Promises).
-  Never invent, rename, merge, or vague-up labels (no "Core Concepts", "Frontend Basics",
-  "JS Fundamentals", "React Basics" unless that exact string appears in topic_rows_computed).
-  These exact names are used later to assign practice questions — keep them precise.
-- Coding / React IDE: marks ONLY if submitted. Score 0 or Not Attempted = no valid
-  submission — never suggest credit without submitting.
-- If react_ide has_reference_video, mention the demo video only as next-step practice
-  (watch → build → submit). Never claim you watched it.
-- Tone: calm, specific, encouraging — like a senior coach.
-- Do NOT write mark remarks in bullets or summary: no "full marks", "out of",
-  "(2/2)", "(15/15)", "X/Y", or similar score fractions. Use levels and Topic › Subtopic only.
-  Overall score belongs only in result_line (and the scores table already shows marks).
+- Topic and Subtopic must be EXACT values from topic_rows_computed (never invent/rename).
+  Prefer "Topic › Subtopic" or name Topic then list Subtopics (e.g. CSS Flexbox › Justify Content,
+  React Hooks › useState). These exact names are used later to assign practice.
+- Coding / React IDE: credit ONLY if submitted. Not Attempted / no submit = no credit.
+- If react_ide has_reference_video, mention demo video only as next-step (watch → build → submit).
+- Tone: calm, professional, encouraging — like a senior coach, not a rubric dump.
+- Do NOT write mark remarks: no "full marks", "out of", "(2/2)", "(15/15)", or "X/Y" fractions
+  in bullets or summary. Use levels and topic names only (overall score stays in result_line).
 
 Levels use ONLY: Beginner / Intermediate / Advance / Not Attempted.
 
-what_went_well — 3 to 5 bullets: Advance / Intermediate Topic › Subtopic (no mark fractions).
-where_you_lost_marks — 3 to 5 bullets: Beginner / Not Attempted Topic › Subtopic
-  (React IDE Not Attempted = not submitted). No mark fractions.
-what_to_work_on_next — 4 to 6 actionable bullets: what to revise/practice for each
-  lagging Topic › Subtopic from weak_or_missing_topics (timed drills, mini builds,
-  submit habit for coding). Prioritise Not Attempted and Beginner first.
+NARRATIVE STYLE (match this depth; write original wording):
+Each bullet = 1–3 full sentences that GROUP related Topic › Subtopic names by theme.
+Explain what the pattern means for the learner (strength, gap, or how to practice).
+
+Example shape (adapt to THIS student's topic_rows — do not copy these topics):
+- "SQL fundamentals are a clear strength: SQL Syntax and Commands, Data Manipulation Language,
+  and Filtering and Sorting Data sit at Advance, which shows you can structure queries when
+  the pattern is familiar."
+- "DSA Coding contributed no score because Arrays, Strings and Hashing and Graph Traversal
+  are all Not Attempted, with no code submitted — that section dominates weight and dragged
+  the total."
+- "Treat DSA Coding as the first priority: start with Arrays, Strings and Hashing on timed
+  practice, then add Graph Traversal with BFS and DFS before shortest-path variants."
+
+what_went_well — 3 to 5 long bullets: Advance / Intermediate clusters (by section or Topic family).
+where_you_lost_marks — 3 to 5 long bullets: Beginner / Not Attempted clusters; call out
+  unsubmitted coding / React IDE; note uneven strengths within a family when relevant.
+what_to_work_on_next — 4 to 6 long actionable bullets: ordered practice plan naming exact
+  Topic › Subtopic, methods (timed drills, watch→build→submit, empty/single/max test cases),
+  Prioritise Not Attempted and Beginner first.
 
 Return JSON:
 {
   "result_line": "Result — <short coaching summary grounded in overall score>",
-  "what_went_well": ["..."],
-  "where_you_lost_marks": ["..."],
-  "what_to_work_on_next": ["..."],
-  "final_summary": "2-3 encouraging sentences with clear next priorities using exact Topic › Subtopic names",
+  "what_went_well": ["long professional bullet", "..."],
+  "where_you_lost_marks": ["long professional bullet", "..."],
+  "what_to_work_on_next": ["long actionable bullet", "..."],
+  "final_summary": "2-3 encouraging sentences naming top priority Topic › Subtopic names",
   "data_limitations": ["only if needed"]
 }
 Do NOT return topic_rows — those are computed separately and must stay locked.
@@ -226,11 +231,34 @@ def _topic_label(row: dict) -> str:
     return (row.get("topic_area") or topic or sub or "").strip()
 
 
+def _group_by_topic(rows: list[dict]) -> list[tuple[str, list[str], str]]:
+    """Group rows into (Topic, [Subtopics], representative level)."""
+    buckets: dict[str, list[dict]] = {}
+    for r in rows:
+        topic = (r.get("topic") or "").strip() or "General"
+        buckets.setdefault(topic, []).append(r)
+    out: list[tuple[str, list[str], str]] = []
+    for topic, items in buckets.items():
+        subs = []
+        for r in items:
+            sub = (r.get("subtopic") or "").strip()
+            if sub and sub not in subs:
+                subs.append(sub)
+        levels = [str(r.get("level") or "").lower() for r in items]
+        if "not attempted" in levels:
+            level = "Not Attempted"
+        elif "beginner" in levels:
+            level = "Beginner"
+        elif "intermediate" in levels:
+            level = "Intermediate"
+        else:
+            level = "Advance"
+        out.append((topic, subs, level))
+    return out
+
+
 def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
-    """
-    Intensive-style points from the topic table:
-      Topic › Subtopic — Level. Short coaching line (no mark fractions).
-    """
+    """Long EDGE-style grouped bullets from the topic table (fallback when LLM fails)."""
     strong = [
         r
         for r in topic_rows
@@ -241,23 +269,13 @@ def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
         for r in topic_rows
         if str(r.get("level", "")).lower() in ("beginner", "not attempted")
     ]
-    # Prefer Not Attempted / Beginner first for practice
-    lagging.sort(
-        key=lambda r: 0
-        if str(r.get("level", "")).lower() == "not attempted"
-        else 1
-        if str(r.get("level", "")).lower() == "beginner"
-        else 2
-    )
 
     well = []
-    for r in strong[:6]:
-        name = _topic_label(r)
-        level = r.get("level") or "Advance"
-        if not name:
-            continue
+    for topic, subs, level in _group_by_topic(strong)[:5]:
+        named = ", ".join(subs[:5]) if subs else topic
         well.append(
-            f"{name} — {level}. Solid work here; keep short revision so this stays strong."
+            f"{topic} is a clear strength: {named} sit at {level}, which shows you handle "
+            f"this area confidently when the pattern is familiar."
         )
     if not well:
         well.append(
@@ -265,36 +283,38 @@ def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
         )
 
     lost = []
-    for r in lagging[:8]:
-        name = _topic_label(r)
-        level = r.get("level") or "Beginner"
-        if not name:
-            continue
-        if str(level).lower() == "not attempted":
+    for topic, subs, level in _group_by_topic(lagging)[:5]:
+        named = ", ".join(subs[:5]) if subs else topic
+        if level == "Not Attempted":
             lost.append(
-                f"{name} — Not Attempted. No evidence on this Topic › Subtopic in this attempt."
+                f"{topic} left a gap because {named} are Not Attempted — there was little or "
+                f"no evidence on these Topic › Subtopic areas in this attempt."
             )
         else:
             lost.append(
-                f"{name} — Beginner. Needs focused revision before the next attempt."
+                f"{topic} is uneven: {named} sit at Beginner, so misses likely clustered where "
+                f"depth or multi-step reasoning was needed."
             )
     if not lost:
         lost.append("No major Topic › Subtopic gaps were flagged from this attempt.")
 
     next_steps = []
-    for r in lagging[:6]:
-        name = _topic_label(r)
-        if not name:
-            continue
+    for topic, subs, level in _group_by_topic(lagging)[:5]:
+        focus = subs[0] if subs else topic
+        extra = ", then ".join(subs[1:3]) if len(subs) > 1 else "related Subtopics"
         next_steps.append(
-            f"Practice {name} with short timed drills; practice is assigned against this exact name."
+            f"Prioritise {topic}: start with {focus} on short timed drills"
+            + (f", then {extra}" if len(subs) > 1 else "")
+            + f" — practice is assigned against these exact Topic › Subtopic names "
+            f"(currently {level})."
         )
     if not next_steps:
         next_steps.append(
             "Revisit one weak Topic › Subtopic daily using the topic table below."
         )
     next_steps.append(
-        "Prioritise Not Attempted and Beginner rows first, then Intermediate areas."
+        "Adopt a submit habit for coding or IDE work: before upload, test empty input, "
+        "a single case, and a maximum-size case, then submit so Not Attempted slots do not remain."
     )
 
     return {
@@ -413,10 +433,10 @@ def analyze_student(student: StudentData) -> dict:
         ],
         "flags": ctx["data_flags"][:40],
         "instructions": (
-            "Write a finished student coaching report. "
-            "Celebrate strong topics by exact Topic › Subtopic name. "
-            "Call out every weak/missing topic for practice assignment. "
-            "End with a clear practice plan using only names from weak_or_missing_topics."
+            "Write long professional coaching bullets like the Edge-style sample: "
+            "group related Topic › Subtopic names, name levels (Advance / Beginner / "
+            "Not Attempted), explain the pattern, and give concrete practice steps. "
+            "No mark fractions. Use only names from topic_rows_computed."
         ),
     }
     try:
@@ -427,13 +447,14 @@ def analyze_student(student: StudentData) -> dict:
         print(f"[analyzer] LLM failed ({exc}); using score-based fallback coaching.", flush=True)
         result = _fallback_analysis(ctx, strong_topics, weak_topics)
 
-    # Lock topic table + coaching bullets to catalog Topic › Subtopic points
-    result["topic_rows"] = topic_rows
+    # Keep LLM narrative; only fill missing sections from catalog fallback
     points = _catalog_coaching_points(topic_rows)
-    result["what_went_well"] = points["what_went_well"]
-    result["where_you_lost_marks"] = points["where_you_lost_marks"]
-    result["what_to_work_on_next"] = points["what_to_work_on_next"]
-    result["next_steps"] = points["what_to_work_on_next"]
+    for key in ("what_went_well", "where_you_lost_marks", "what_to_work_on_next"):
+        items = result.get(key)
+        if not isinstance(items, list) or not items:
+            result[key] = points[key]
+    result["next_steps"] = result.get("what_to_work_on_next") or points["what_to_work_on_next"]
+    result["topic_rows"] = topic_rows
     result["lagging_topics_for_practice"] = [
         {
             "section": r.get("section"),

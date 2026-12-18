@@ -53,8 +53,33 @@ def _topic_label(row: dict) -> str:
     return (row.get("topic_area") or topic or sub or "").strip()
 
 
+def _group_by_topic(rows: list[dict]) -> list[tuple[str, list[str], str]]:
+    buckets: dict[str, list[dict]] = {}
+    for r in rows:
+        topic = (r.get("topic") or "").strip() or "General"
+        buckets.setdefault(topic, []).append(r)
+    out: list[tuple[str, list[str], str]] = []
+    for topic, items in buckets.items():
+        subs = []
+        for r in items:
+            sub = (r.get("subtopic") or "").strip()
+            if sub and sub not in subs:
+                subs.append(sub)
+        levels = [str(r.get("level") or "").lower() for r in items]
+        if "not attempted" in levels:
+            level = "Not Attempted"
+        elif "beginner" in levels:
+            level = "Beginner"
+        elif "intermediate" in levels:
+            level = "Intermediate"
+        else:
+            level = "Advance"
+        out.append((topic, subs, level))
+    return out
+
+
 def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
-    """Catalog Topic › Subtopic points (same style as Academy) — no mark fractions."""
+    """Long EDGE-style grouped bullets from the topic table (fallback when LLM fails)."""
     strong = [
         r
         for r in topic_rows
@@ -65,57 +90,52 @@ def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
         for r in topic_rows
         if str(r.get("level", "")).lower() in ("beginner", "not attempted")
     ]
-    lagging.sort(
-        key=lambda r: 0
-        if str(r.get("level", "")).lower() == "not attempted"
-        else 1
-        if str(r.get("level", "")).lower() == "beginner"
-        else 2
-    )
 
     well = []
-    for r in strong[:6]:
-        name = _topic_label(r)
-        level = r.get("level") or "Advance"
-        if name:
-            well.append(
-                f"{name} — {level}. Solid work here; keep short revision so this stays strong."
-            )
+    for topic, subs, level in _group_by_topic(strong)[:5]:
+        named = ", ".join(subs[:5]) if subs else topic
+        well.append(
+            f"{topic} is a clear strength: {named} sit at {level}, which shows you handle "
+            f"this area confidently when the pattern is familiar."
+        )
     if not well:
         well.append(
             "Keep practising consistently — this attempt gives a clear baseline to improve from."
         )
 
     lost = []
-    for r in lagging[:8]:
-        name = _topic_label(r)
-        level = r.get("level") or "Beginner"
-        if not name:
-            continue
-        if str(level).lower() == "not attempted":
+    for topic, subs, level in _group_by_topic(lagging)[:5]:
+        named = ", ".join(subs[:5]) if subs else topic
+        if level == "Not Attempted":
             lost.append(
-                f"{name} — Not Attempted. No evidence on this Topic › Subtopic in this attempt."
+                f"{topic} left a gap because {named} are Not Attempted — there was little or "
+                f"no evidence on these Topic › Subtopic areas in this attempt."
             )
         else:
             lost.append(
-                f"{name} — Beginner. Needs focused revision before the next attempt."
+                f"{topic} is uneven: {named} sit at Beginner, so misses likely clustered where "
+                f"depth or multi-step reasoning was needed."
             )
     if not lost:
         lost.append("No major Topic › Subtopic gaps were flagged from this attempt.")
 
     next_steps = []
-    for r in lagging[:6]:
-        name = _topic_label(r)
-        if name:
-            next_steps.append(
-                f"Practice {name} with short timed drills; practice is assigned against this exact name."
-            )
+    for topic, subs, level in _group_by_topic(lagging)[:5]:
+        focus = subs[0] if subs else topic
+        extra = ", then ".join(subs[1:3]) if len(subs) > 1 else ""
+        next_steps.append(
+            f"Prioritise {topic}: start with {focus} on short timed drills"
+            + (f", then {extra}" if extra else "")
+            + f" — practice is assigned against these exact Topic › Subtopic names "
+            f"(currently {level})."
+        )
     if not next_steps:
         next_steps.append(
             "Revisit one weak Topic › Subtopic daily using the topic table below."
         )
     next_steps.append(
-        "Prioritise Not Attempted and Beginner rows first, then Intermediate areas."
+        "For coding or Web Coding, dry-run logic and test empty / single / max cases "
+        "before submit so Not Attempted slots do not remain."
     )
 
     return {
@@ -192,9 +212,9 @@ def _section_gaps(scores: dict) -> list[dict]:
                     "section": label,
                     "kind": "not_attempted",
                     "message": (
-                        f"{label} was not attempted (0 out of 0 / no submissions). "
+                        f"{label} was Not Attempted (no submissions). "
                         "Must appear in where_you_lost_marks and what_to_work_on_next "
-                        "with concrete HTML/CSS/JS (or section) practice topics."
+                        "with concrete catalog Topic › Subtopic practice names."
                     ),
                 }
             )
@@ -205,7 +225,7 @@ def _section_gaps(scores: dict) -> list[dict]:
                     "kind": "weak_score",
                     "score": score,
                     "max": max_marks,
-                    "message": f"{label} scored {score} out of {max_marks} — prioritize weak topics.",
+                    "message": f"{label} is weak relative to the section max — prioritize Beginner topics.",
                 }
             )
     return gaps
@@ -237,43 +257,51 @@ def build_analysis_context(student: StudentData) -> dict:
     }
 
 
-SYSTEM_PROMPT = """You write clear, motivating Nxtwave Intensive Offline Assessment feedback for students.
-
-Goal: After the assessment, the learner must understand — topic by topic —
-what went well, where they lagged, and exactly what to practice next.
+SYSTEM_PROMPT = """You write polished Nxtwave Intensive Offline Assessment coaching feedback.
 
 Rules (critical):
-- Use ONLY score_snapshot, topic_rows_computed, and section_gaps. Do not invent scores.
+- Use ONLY score_snapshot, topic_rows_computed, weak_or_missing_topics, strong_topics,
+  section_gaps, and coding signals. Do not invent scores.
 - Never quote full questions, options, IDs, or code.
 - Topic and Subtopic must be EXACT values from topic_rows_computed (FINAL catalog).
-  Refer to them as "Topic › Subtopic" (e.g. Loops › For Loop, CSS Flexbox › Flex Container).
-  Never use vague labels: Core Concepts, DSA, OOP Basics, Python Basics, Programming Basics.
+  Prefer "Topic › Subtopic" or Topic then list Subtopics (e.g. Loops › For Loop,
+  CSS Flexbox › Flex Container). Never invent vague labels.
   These exact names are used later to assign practice questions — keep them precise.
-- ALWAYS address every section_gaps entry. If Web Coding (or any section) is
-  not_attempted / 0 out of 0, you MUST include it in where_you_lost_marks AND
-  what_to_work_on_next with HTML Basics, CSS Basics, Flexbox, JavaScript Basics practice.
-- Tone: calm, specific, encouraging — like a senior coach.
-
-NARRATIVE STYLE:
-Each bullet = 1–3 full sentences.
-Name concrete topics the student can search and practice.
-Do NOT write mark remarks: no "full marks", "out of", "(2/2)", "(15/15)", or "X/Y" fractions
-in bullets or summary. Use levels and Topic › Subtopic only (overall score stays in result_line).
+- ALWAYS address every section_gaps not_attempted entry in where_you_lost_marks AND
+  what_to_work_on_next (name concrete catalog Subtopics to practice).
+- Tone: calm, professional, encouraging — like a senior coach, not a rubric dump.
+- Do NOT write mark remarks: no "full marks", "out of", "(2/2)", "(15/15)", or "X/Y"
+  fractions in bullets or summary. Use levels and topic names only.
 
 Levels use ONLY: Beginner / Intermediate / Advance / Not Attempted.
-Use exact Topic and Subtopic fields from topic_rows_computed.
-what_went_well — 3 to 5 bullets: Advance / Intermediate Topic › Subtopic (no mark fractions).
-where_you_lost_marks — 3 to 5 bullets: Beginner / Not Attempted Topic › Subtopic AND every not_attempted section gap.
-what_to_work_on_next — 4 to 6 actionable bullets: what to revise/practice for each lagging
-  or missing Topic › Subtopic (timed drills, mini projects for Web Coding, coding patterns, etc.).
+
+NARRATIVE STYLE (match this depth; write original wording):
+Each bullet = 1–3 full sentences that GROUP related Topic › Subtopic names by theme.
+Explain what the pattern means (strength, gap, or how to practice).
+
+Example shape (adapt to THIS student's topic_rows — do not copy these topics):
+- "SQL fundamentals are a clear strength: SQL Syntax and Commands, Data Manipulation Language,
+  and Filtering and Sorting Data sit at Advance, which shows you can structure queries when
+  the pattern is familiar."
+- "Web Coding contributed little because Flex Container and Event Listeners are Not Attempted —
+  that section left a gap in hands-on evidence."
+- "Prioritise Loops: start with For Loop on timed drills, then Nested Loops and While Loop
+  until each feels automatic."
+
+what_went_well — 3 to 5 long bullets: Advance / Intermediate clusters.
+where_you_lost_marks — 3 to 5 long bullets: Beginner / Not Attempted clusters + every
+  not_attempted section gap; note uneven strengths within a family when relevant.
+what_to_work_on_next — 4 to 6 long actionable bullets: ordered practice plan with exact
+  Topic › Subtopic, methods (timed drills, mini projects for Web Coding, dry-run before code),
+  Prioritise Not Attempted and Beginner first.
 
 Return JSON:
 {
   "result_line": "Result — <short coaching summary grounded in overall score>",
-  "what_went_well": ["..."],
-  "where_you_lost_marks": ["..."],
-  "what_to_work_on_next": ["..."],
-  "final_summary": "2-3 encouraging sentences with clear next priorities",
+  "what_went_well": ["long professional bullet", "..."],
+  "where_you_lost_marks": ["long professional bullet", "..."],
+  "what_to_work_on_next": ["long actionable bullet", "..."],
+  "final_summary": "2-3 encouraging sentences naming top priority Topic › Subtopic names",
   "data_limitations": ["only if needed"]
 }
 """
@@ -402,10 +430,10 @@ def analyze_student(student: StudentData, provisional_status: str | None = None)
             k: ctx["mcq"][k] for k in ("correct", "incorrect", "unknown")
         },
         "instructions": (
-            "Write a finished student coaching report. "
-            "Celebrate strong topics by name. "
-            "Call out every weak/missing topic and every section_gaps not_attempted section. "
-            "End with a clear practice plan students can follow topic-wise."
+            "Write long professional coaching bullets like the Edge-style sample: "
+            "group related Topic › Subtopic names, name levels, explain the pattern, "
+            "and give concrete practice steps. No mark fractions. "
+            "Use only names from topic_rows_computed / FINAL catalog."
         ),
     }
     try:
@@ -417,11 +445,12 @@ def analyze_student(student: StudentData, provisional_status: str | None = None)
         result = _fallback_analysis(ctx, strong_topics, weak_topics)
 
     result = _ensure_gap_coaching(result, ctx["section_gaps"])
-    # Lock coaching bullets to catalog Topic › Subtopic points (same as Academy)
+    # Keep LLM narrative; only fill missing sections from catalog fallback
     points = _catalog_coaching_points(ctx["topic_rows_computed"])
-    result["what_went_well"] = points["what_went_well"]
-    result["where_you_lost_marks"] = points["where_you_lost_marks"]
-    result["what_to_work_on_next"] = points["what_to_work_on_next"]
+    for key in ("what_went_well", "where_you_lost_marks", "what_to_work_on_next"):
+        items = result.get(key)
+        if not isinstance(items, list) or not items:
+            result[key] = points[key]
     if not (result.get("final_summary") or "").strip():
         result["final_summary"] = (
             "Focus on Beginner and Not Attempted Topic › Subtopic rows first, then "
