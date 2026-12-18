@@ -45,6 +45,86 @@ def _sanitize_coaching(result: dict) -> dict:
     return result
 
 
+def _topic_label(row: dict) -> str:
+    topic = (row.get("topic") or "").strip()
+    sub = (row.get("subtopic") or "").strip()
+    if topic and sub:
+        return f"{topic} › {sub}"
+    return (row.get("topic_area") or topic or sub or "").strip()
+
+
+def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
+    """Catalog Topic › Subtopic points (same style as Academy) — no mark fractions."""
+    strong = [
+        r
+        for r in topic_rows
+        if str(r.get("level", "")).lower() in ("advance", "intermediate")
+    ]
+    lagging = [
+        r
+        for r in topic_rows
+        if str(r.get("level", "")).lower() in ("beginner", "not attempted")
+    ]
+    lagging.sort(
+        key=lambda r: 0
+        if str(r.get("level", "")).lower() == "not attempted"
+        else 1
+        if str(r.get("level", "")).lower() == "beginner"
+        else 2
+    )
+
+    well = []
+    for r in strong[:6]:
+        name = _topic_label(r)
+        level = r.get("level") or "Advance"
+        if name:
+            well.append(
+                f"{name} — {level}. Solid work here; keep short revision so this stays strong."
+            )
+    if not well:
+        well.append(
+            "Keep practising consistently — this attempt gives a clear baseline to improve from."
+        )
+
+    lost = []
+    for r in lagging[:8]:
+        name = _topic_label(r)
+        level = r.get("level") or "Beginner"
+        if not name:
+            continue
+        if str(level).lower() == "not attempted":
+            lost.append(
+                f"{name} — Not Attempted. No evidence on this Topic › Subtopic in this attempt."
+            )
+        else:
+            lost.append(
+                f"{name} — Beginner. Needs focused revision before the next attempt."
+            )
+    if not lost:
+        lost.append("No major Topic › Subtopic gaps were flagged from this attempt.")
+
+    next_steps = []
+    for r in lagging[:6]:
+        name = _topic_label(r)
+        if name:
+            next_steps.append(
+                f"Practice {name} with short timed drills; practice is assigned against this exact name."
+            )
+    if not next_steps:
+        next_steps.append(
+            "Revisit one weak Topic › Subtopic daily using the topic table below."
+        )
+    next_steps.append(
+        "Prioritise Not Attempted and Beginner rows first, then Intermediate areas."
+    )
+
+    return {
+        "what_went_well": well,
+        "where_you_lost_marks": lost,
+        "what_to_work_on_next": next_steps,
+    }
+
+
 def _mcq_stats(student: StudentData) -> dict:
     sec = student.sections.get(MCQ)
     if not sec:
@@ -205,54 +285,23 @@ def _fallback_analysis(
     weak_topics: list[dict],
 ) -> dict:
     """Deterministic coaching when the LLM returns invalid JSON."""
+    del strong_topics, weak_topics
     scores = ctx.get("scores") or {}
     overall = scores.get("overall_score")
     overall_max = scores.get("overall_max")
-    strong_names = [
-        f"{r.get('topic', '')} › {r.get('subtopic') or r.get('topic_area', '')}".strip(" ›")
-        for r in strong_topics[:5]
-    ]
-    weak_names = [
-        f"{r.get('topic', '')} › {r.get('subtopic') or r.get('topic_area', '')}".strip(" ›")
-        for r in weak_topics[:6]
-    ]
-    well = []
-    if strong_names:
-        well.append(
-            "You showed Advance-level strength on: " + "; ".join(strong_names) + "."
-        )
-    if not well:
-        well.append("Keep practising consistently — this attempt gives a clear baseline to improve from.")
-
-    lost = []
-    for name in weak_names:
-        lost.append(f"{name} needs focused revision based on this attempt.")
-    if not lost:
-        lost.append("No major topic gaps were flagged from the available rows.")
-
-    next_steps = [
-        f"Schedule short drills on: {name}." for name in weak_names[:4]
-    ] or ["Revisit one weak Topic › Subtopic daily with timed practice."]
-    next_steps.append(
-        "Use the topic table levels (Beginner / Intermediate / Advance / Not Attempted) "
-        "to prioritise Not Attempted and Beginner areas first."
-    )
-
+    points = _catalog_coaching_points(ctx.get("topic_rows_computed") or [])
     return {
         "result_line": (
             f"Result — You scored {overall} out of {overall_max}. "
             "Use the topic table below to guide your next practice block."
         ),
-        "what_went_well": well,
-        "where_you_lost_marks": lost,
-        "what_to_work_on_next": next_steps,
+        **points,
         "final_summary": (
-            "Focus on the Beginner and Not Attempted topics first, then consolidate "
-            "Intermediate areas with short daily drills. Steady practice on exact "
-            "Topic › Subtopic names will lift the next attempt."
+            "Focus on Beginner and Not Attempted Topic › Subtopic rows first, then "
+            "consolidate Intermediate areas with short daily drills."
         ),
         "data_limitations": [
-            "LLM coaching JSON was invalid; this report used score-based fallback text."
+            "LLM coaching JSON was invalid; this report used catalog topic points."
         ],
     }
 
@@ -272,30 +321,29 @@ def _ensure_gap_coaching(analysis: dict, gaps: list[dict]) -> dict:
             continue
         if "web" in key:
             lost.append(
-                f"{section} was not attempted in this assessment (shown as 0 out of 0), "
-                "so there was no evidence of HTML, CSS, or JavaScript practice on the paper."
+                f"{section} — Not Attempted. No evidence of HTML, CSS, or JavaScript practice "
+                "on this attempt."
             )
             next_steps.append(
-                "Prioritise Web Coding before the next attempt: practice Anchor Element, "
-                "Padding, Margin, Flex Container, Linear Gradients, and Event Listeners — "
-                "each with small hands-on exercises you can complete in one sitting."
+                "Prioritise Web Coding: practice HTML Hyperlinks › Anchor Element, "
+                "CSS Box Model › Padding, CSS Box Model › Margin, CSS Flexbox › Flex Container, "
+                "CSS Backgrounds › Linear Gradients, and DOM › Event Listeners."
             )
         elif "cod" in key and "web" not in key:
             lost.append(
-                f"{section} was not attempted (0 out of 0), so coding problem-solving "
-                "could not be assessed in this attempt."
+                f"{section} — Not Attempted. Coding problem-solving could not be assessed."
             )
             next_steps.append(
-                "Start Coding practice with For Loop, While Loop, List Indexing, and "
-                "Functions — solve a few easy problems daily and dry-run your logic before coding."
+                "Start Coding practice with Loops › For Loop, Loops › While Loop, "
+                "Lists › List Indexing, and Functions › Functions."
             )
         else:
             lost.append(
-                f"{section} was not attempted (0 out of 0), which leaves a gap in this attempt."
+                f"{section} — Not Attempted. This section left a gap in this attempt."
             )
             next_steps.append(
-                f"Schedule focused practice for {section} using the Not Attempted topics "
-                "listed in your topic table."
+                f"Schedule focused practice for {section} using the Not Attempted "
+                "Topic › Subtopic rows in your topic table."
             )
 
     analysis["where_you_lost_marks"] = lost
@@ -369,6 +417,16 @@ def analyze_student(student: StudentData, provisional_status: str | None = None)
         result = _fallback_analysis(ctx, strong_topics, weak_topics)
 
     result = _ensure_gap_coaching(result, ctx["section_gaps"])
+    # Lock coaching bullets to catalog Topic › Subtopic points (same as Academy)
+    points = _catalog_coaching_points(ctx["topic_rows_computed"])
+    result["what_went_well"] = points["what_went_well"]
+    result["where_you_lost_marks"] = points["where_you_lost_marks"]
+    result["what_to_work_on_next"] = points["what_to_work_on_next"]
+    if not (result.get("final_summary") or "").strip():
+        result["final_summary"] = (
+            "Focus on Beginner and Not Attempted Topic › Subtopic rows first, then "
+            "consolidate Intermediate areas with short daily drills."
+        )
     result = _sanitize_coaching(result)
     result["topic_rows"] = ctx["topic_rows_computed"]
     result["_scores"] = ctx["scores"]

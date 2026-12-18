@@ -218,60 +218,114 @@ def _sanitize_coaching(result: dict) -> dict:
     return result
 
 
-def _fallback_analysis(
-    ctx: dict,
-    strong_topics: list[dict],
-    weak_topics: list[dict],
-) -> dict:
-    scores = ctx.get("scores") or {}
-    overall = scores.get("overall_score")
-    overall_max = scores.get("overall_max", TOTAL_MAX_MARKS)
-    strong_names = [
-        f"{r.get('topic', '')} › {r.get('subtopic') or ''}".strip(" ›")
-        for r in strong_topics[:5]
+def _topic_label(row: dict) -> str:
+    topic = (row.get("topic") or "").strip()
+    sub = (row.get("subtopic") or "").strip()
+    if topic and sub:
+        return f"{topic} › {sub}"
+    return (row.get("topic_area") or topic or sub or "").strip()
+
+
+def _catalog_coaching_points(topic_rows: list[dict]) -> dict:
+    """
+    Intensive-style points from the topic table:
+      Topic › Subtopic — Level. Short coaching line (no mark fractions).
+    """
+    strong = [
+        r
+        for r in topic_rows
+        if str(r.get("level", "")).lower() in ("advance", "intermediate")
     ]
-    weak_names = [
-        f"{r.get('topic', '')} › {r.get('subtopic') or ''}".strip(" ›")
-        for r in weak_topics[:8]
+    lagging = [
+        r
+        for r in topic_rows
+        if str(r.get("level", "")).lower() in ("beginner", "not attempted")
     ]
+    # Prefer Not Attempted / Beginner first for practice
+    lagging.sort(
+        key=lambda r: 0
+        if str(r.get("level", "")).lower() == "not attempted"
+        else 1
+        if str(r.get("level", "")).lower() == "beginner"
+        else 2
+    )
+
     well = []
-    if strong_names:
+    for r in strong[:6]:
+        name = _topic_label(r)
+        level = r.get("level") or "Advance"
+        if not name:
+            continue
         well.append(
-            "You showed Advance-level strength on: " + "; ".join(strong_names) + "."
+            f"{name} — {level}. Solid work here; keep short revision so this stays strong."
         )
     if not well:
         well.append(
             "Keep practising consistently — this attempt gives a clear baseline to improve from."
         )
 
-    lost = [
-        f"{name} needs focused revision based on this attempt." for name in weak_names
-    ] or ["No major topic gaps were flagged from the available rows."]
+    lost = []
+    for r in lagging[:8]:
+        name = _topic_label(r)
+        level = r.get("level") or "Beginner"
+        if not name:
+            continue
+        if str(level).lower() == "not attempted":
+            lost.append(
+                f"{name} — Not Attempted. No evidence on this Topic › Subtopic in this attempt."
+            )
+        else:
+            lost.append(
+                f"{name} — Beginner. Needs focused revision before the next attempt."
+            )
+    if not lost:
+        lost.append("No major Topic › Subtopic gaps were flagged from this attempt.")
 
-    next_steps = [
-        f"Schedule short practice drills on: {name}." for name in weak_names[:6]
-    ] or ["Revisit one weak Topic › Subtopic daily with timed practice."]
+    next_steps = []
+    for r in lagging[:6]:
+        name = _topic_label(r)
+        if not name:
+            continue
+        next_steps.append(
+            f"Practice {name} with short timed drills; practice is assigned against this exact name."
+        )
+    if not next_steps:
+        next_steps.append(
+            "Revisit one weak Topic › Subtopic daily using the topic table below."
+        )
     next_steps.append(
-        "Use the topic table levels (Beginner / Intermediate / Advance / Not Attempted) "
-        "to prioritise Not Attempted and Beginner areas first — practice questions will "
-        "be assigned against these exact Topic › Subtopic names."
+        "Prioritise Not Attempted and Beginner rows first, then Intermediate areas."
     )
 
+    return {
+        "what_went_well": well,
+        "where_you_lost_marks": lost,
+        "what_to_work_on_next": next_steps,
+    }
+
+
+def _fallback_analysis(
+    ctx: dict,
+    strong_topics: list[dict],
+    weak_topics: list[dict],
+) -> dict:
+    del strong_topics, weak_topics
+    scores = ctx.get("scores") or {}
+    overall = scores.get("overall_score")
+    overall_max = scores.get("overall_max", TOTAL_MAX_MARKS)
+    points = _catalog_coaching_points(ctx.get("topic_rows_computed") or [])
     return {
         "result_line": (
             f"Result — You scored {overall} out of {overall_max}. "
             "Use the topic table below to guide your next practice block."
         ),
-        "what_went_well": well,
-        "where_you_lost_marks": lost,
-        "what_to_work_on_next": next_steps,
+        **points,
         "final_summary": (
-            "Focus on the Beginner and Not Attempted Topic › Subtopic rows first, then "
-            "consolidate Intermediate areas with short daily drills. Exact names in the "
-            "table are what practice will be assigned against."
+            "Focus on Beginner and Not Attempted Topic › Subtopic rows first, then "
+            "consolidate Intermediate areas with short daily drills."
         ),
         "data_limitations": [
-            "LLM coaching JSON was invalid; this report used score-based fallback text."
+            "LLM coaching JSON was invalid; this report used catalog topic points."
         ],
     }
 
@@ -373,8 +427,13 @@ def analyze_student(student: StudentData) -> dict:
         print(f"[analyzer] LLM failed ({exc}); using score-based fallback coaching.", flush=True)
         result = _fallback_analysis(ctx, strong_topics, weak_topics)
 
-    # Lock topic table to bank-backed computed rows (practice assignment key)
+    # Lock topic table + coaching bullets to catalog Topic › Subtopic points
     result["topic_rows"] = topic_rows
+    points = _catalog_coaching_points(topic_rows)
+    result["what_went_well"] = points["what_went_well"]
+    result["where_you_lost_marks"] = points["where_you_lost_marks"]
+    result["what_to_work_on_next"] = points["what_to_work_on_next"]
+    result["next_steps"] = points["what_to_work_on_next"]
     result["lagging_topics_for_practice"] = [
         {
             "section": r.get("section"),
@@ -389,12 +448,12 @@ def analyze_student(student: StudentData) -> dict:
         for r in weak_topics
         if str(r.get("level", "")).lower() in ("beginner", "not attempted")
     ]
-    # HTML report uses next_steps historically — mirror Intensive field
-    if not result.get("next_steps") and result.get("what_to_work_on_next"):
-        result["next_steps"] = result["what_to_work_on_next"]
-    if not result.get("what_to_work_on_next") and result.get("next_steps"):
-        result["what_to_work_on_next"] = result["next_steps"]
 
+    if not (result.get("final_summary") or "").strip():
+        result["final_summary"] = (
+            "Focus on Beginner and Not Attempted Topic › Subtopic rows first, then "
+            "consolidate Intermediate areas with short daily drills."
+        )
     result = _sanitize_coaching(result)
     result["_scores"] = scores
     result["_flags"] = ctx["data_flags"]
