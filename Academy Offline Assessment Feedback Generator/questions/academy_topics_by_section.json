@@ -1,0 +1,1723 @@
+{
+  "Frontend Development": {
+    "HTML & CSS MCQs": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "reduce"
+        ]
+      },
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Console Output"
+        ]
+      },
+      {
+        "topic": "CSS Backgrounds",
+        "subtopics": [
+          "Background Color",
+          "Background Image",
+          "Background Size",
+          "Linear Gradients"
+        ]
+      },
+      {
+        "topic": "CSS Basics",
+        "subtopics": [
+          "CSS Syntax",
+          "Font Family",
+          "Font Size",
+          "Font Style",
+          "Font Weight",
+          "Hex Color Codes",
+          "Text Align",
+          "Text Color"
+        ]
+      },
+      {
+        "topic": "CSS Box Model",
+        "subtopics": [
+          "Border Color",
+          "Height",
+          "Margin",
+          "Margin Auto",
+          "Padding",
+          "Width"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Align Items",
+          "Flex Container",
+          "Flex Direction",
+          "Flex Wrap",
+          "Justify Content",
+          "Order"
+        ]
+      },
+      {
+        "topic": "CSS Grid",
+        "subtopics": [
+          "Grid Content Alignment",
+          "Grid Template Columns"
+        ]
+      },
+      {
+        "topic": "CSS Inheritance and Specificity",
+        "subtopics": [
+          "!important",
+          "CSS Inheritance",
+          "CSS Specificity",
+          "Inline Styles"
+        ]
+      },
+      {
+        "topic": "CSS Positioning",
+        "subtopics": [
+          "Absolute Position",
+          "Fixed Position",
+          "Relative Position"
+        ]
+      },
+      {
+        "topic": "CSS Selectors",
+        "subtopics": [
+          "Class Selector",
+          "Type Selector",
+          "Universal Selector"
+        ]
+      },
+      {
+        "topic": "Forms",
+        "subtopics": [
+          "General",
+          "HTML Forms"
+        ]
+      },
+      {
+        "topic": "Graphs",
+        "subtopics": [
+          "Graphs"
+        ]
+      },
+      {
+        "topic": "HTML Basics",
+        "subtopics": [
+          "Button Element",
+          "HTML Document Structure",
+          "Heading Element",
+          "Image Element",
+          "Inline Elements",
+          "Paragraph Element"
+        ]
+      },
+      {
+        "topic": "HTML Hyperlinks",
+        "subtopics": [
+          "Anchor Element",
+          "Same Page Navigation"
+        ]
+      },
+      {
+        "topic": "HTML Lists",
+        "subtopics": [
+          "Ordered List",
+          "Unordered List"
+        ]
+      },
+      {
+        "topic": "HTML5",
+        "subtopics": [
+          "Audio Element",
+          "Video Element"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "HTTP",
+          "URL"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "For Loop"
+        ]
+      },
+      {
+        "topic": "Media Queries",
+        "subtopics": [
+          "Media Queries"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "Sizing Elements",
+        "subtopics": [
+          "Box Sizing",
+          "Overflow"
+        ]
+      },
+      {
+        "topic": "Tailwind CSS",
+        "subtopics": [
+          "Tailwind Utility Classes"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "String to Number Conversion"
+        ]
+      }
+    ],
+    "JavaScript Coding": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "Array Methods"
+        ]
+      },
+      {
+        "topic": "Asynchronous JS",
+        "subtopics": [
+          "Promises"
+        ]
+      },
+      {
+        "topic": "Conditional Statements",
+        "subtopics": [
+          "Ternary Operator"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Default Parameters"
+        ]
+      },
+      {
+        "topic": "Modern JS",
+        "subtopics": [
+          "Rest Parameter"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "String Methods"
+        ]
+      }
+    ],
+    "JavaScript MCQs": [
+      {
+        "topic": "API Calls",
+        "subtopics": [
+          "Fetching Data with Hooks"
+        ]
+      },
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "Array Indexing",
+          "Array Methods",
+          "Arrays",
+          "filter",
+          "forEach",
+          "map",
+          "reduce"
+        ]
+      },
+      {
+        "topic": "Asynchronous JS",
+        "subtopics": [
+          "Async Await",
+          "Creating Promises",
+          "Promises",
+          "Schedulers",
+          "Synchronous vs Asynchronous Code",
+          "Try Catch Error Handling"
+        ]
+      },
+      {
+        "topic": "Authentication",
+        "subtopics": [
+          "Authentication and Authorization"
+        ]
+      },
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Console Output",
+          "Data Types",
+          "Declaring Variables",
+          "Variables",
+          "typeof Operator"
+        ]
+      },
+      {
+        "topic": "Conditional Statements",
+        "subtopics": [
+          "Else If",
+          "Nested Conditionals",
+          "Switch Statement",
+          "Ternary Operator"
+        ]
+      },
+      {
+        "topic": "CSS Backgrounds",
+        "subtopics": [
+          "Background Color"
+        ]
+      },
+      {
+        "topic": "CSS Basics",
+        "subtopics": [
+          "CSS Syntax",
+          "Font Family",
+          "Font Size",
+          "Text Color"
+        ]
+      },
+      {
+        "topic": "CSS Box Model",
+        "subtopics": [
+          "Border Color",
+          "Height"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "CSS Grid",
+        "subtopics": [
+          "Grid Template Columns",
+          "Grid Template Rows",
+          "repeat Function"
+        ]
+      },
+      {
+        "topic": "Dictionaries",
+        "subtopics": [
+          "Dictionaries"
+        ]
+      },
+      {
+        "topic": "DOM",
+        "subtopics": [
+          "DOM Selection",
+          "Event Listeners",
+          "Event Object",
+          "Keyboard Events"
+        ]
+      },
+      {
+        "topic": "Forms",
+        "subtopics": [
+          "Form Events",
+          "General",
+          "HTML Forms",
+          "preventDefault"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Arrow Functions",
+          "Callback Functions",
+          "Closures",
+          "Default Parameters",
+          "Function Arguments",
+          "Function Expression",
+          "Functions",
+          "Hoisting",
+          "Recursion",
+          "Return Values",
+          "Scope"
+        ]
+      },
+      {
+        "topic": "HTML Basics",
+        "subtopics": [
+          "Block-level Elements",
+          "HTML Document Structure",
+          "Inline Elements"
+        ]
+      },
+      {
+        "topic": "HTML Lists",
+        "subtopics": [
+          "Ordered List"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "Fetch API",
+          "HTTP",
+          "HTTP Response Object",
+          "URL"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Break",
+          "Continue",
+          "For Loop",
+          "Nested Loops",
+          "Pass",
+          "While Loop"
+        ]
+      },
+      {
+        "topic": "Media Queries",
+        "subtopics": [
+          "Media Queries"
+        ]
+      },
+      {
+        "topic": "Modern JS",
+        "subtopics": [
+          "Constructor Functions",
+          "Factory Functions",
+          "JS Classes",
+          "Rest Parameter",
+          "Spread Operator",
+          "this Keyword"
+        ]
+      },
+      {
+        "topic": "Objects",
+        "subtopics": [
+          "Accessing Object Properties",
+          "Object Destructuring",
+          "Object Methods",
+          "Objects"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators",
+          "Loose vs Strict Equality"
+        ]
+      },
+      {
+        "topic": "Performance Optimization",
+        "subtopics": [
+          "Debouncing"
+        ]
+      },
+      {
+        "topic": "React Basics",
+        "subtopics": [
+          "JSX"
+        ]
+      },
+      {
+        "topic": "React Hooks",
+        "subtopics": [
+          "useState"
+        ]
+      },
+      {
+        "topic": "React Router",
+        "subtopics": [
+          "Routing"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "Sizing Elements",
+        "subtopics": [
+          "Max Size"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "String Concatenation",
+          "Strings",
+          "Template Literals"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "Boolean Conversion",
+          "Implicit Type Conversion",
+          "String to Number Conversion",
+          "Truthy and Falsy Values"
+        ]
+      }
+    ],
+    "Production Ready MCQs": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "reduce"
+        ]
+      },
+      {
+        "topic": "Asynchronous JS",
+        "subtopics": [
+          "Synchronous vs Asynchronous Code"
+        ]
+      },
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Data Types"
+        ]
+      },
+      {
+        "topic": "Deployment",
+        "subtopics": [
+          "Vercel Deployment"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Function Arguments",
+          "Functions"
+        ]
+      },
+      {
+        "topic": "GitHub Practices",
+        "subtopics": [
+          "Commits",
+          "Documentation"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "Fetch API",
+          "URL"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Break",
+          "Pass"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Project Approach",
+        "subtopics": [
+          "7-Step Approach",
+          "Requirement Document"
+        ]
+      },
+      {
+        "topic": "React Basics",
+        "subtopics": [
+          "Components"
+        ]
+      },
+      {
+        "topic": "React Router",
+        "subtopics": [
+          "Routing"
+        ]
+      }
+    ],
+    "React IDE Coding": [
+      {
+        "topic": "Authentication",
+        "subtopics": [
+          "Authentication and Authorization"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "HTTP"
+        ]
+      },
+      {
+        "topic": "React Basics",
+        "subtopics": [
+          "Components"
+        ]
+      },
+      {
+        "topic": "React Components",
+        "subtopics": [
+          "Functional Components"
+        ]
+      },
+      {
+        "topic": "React Hooks",
+        "subtopics": [
+          "useState"
+        ]
+      },
+      {
+        "topic": "React Router",
+        "subtopics": [
+          "Routing"
+        ]
+      },
+      {
+        "topic": "State Management",
+        "subtopics": [
+          "Context API"
+        ]
+      }
+    ],
+    "React MCQs": [
+      {
+        "topic": "API Calls",
+        "subtopics": [
+          "Fetching Data with Hooks"
+        ]
+      },
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "Arrays",
+          "Mutability",
+          "forEach",
+          "map",
+          "reduce"
+        ]
+      },
+      {
+        "topic": "Asynchronous JS",
+        "subtopics": [
+          "Async Await",
+          "Promises",
+          "Schedulers",
+          "Synchronous vs Asynchronous Code",
+          "Try Catch Error Handling"
+        ]
+      },
+      {
+        "topic": "Authentication",
+        "subtopics": [
+          "Authentication and Authorization"
+        ]
+      },
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Console Output",
+          "Data Types",
+          "Declaring Variables",
+          "Type Checking",
+          "User Input",
+          "Variables"
+        ]
+      },
+      {
+        "topic": "Conditional Statements",
+        "subtopics": [
+          "Ternary Operator"
+        ]
+      },
+      {
+        "topic": "CSS Basics",
+        "subtopics": [
+          "CSS Syntax"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Flex Container",
+          "Order"
+        ]
+      },
+      {
+        "topic": "Deployment",
+        "subtopics": [
+          "Environment Variables"
+        ]
+      },
+      {
+        "topic": "DOM",
+        "subtopics": [
+          "DOM Manipulation",
+          "DOM Selection",
+          "Event Listeners"
+        ]
+      },
+      {
+        "topic": "Forms",
+        "subtopics": [
+          "General",
+          "HTML Forms",
+          "preventDefault"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Arrow Functions",
+          "Function Arguments",
+          "Function Expression",
+          "Functions",
+          "Scope"
+        ]
+      },
+      {
+        "topic": "HTML Basics",
+        "subtopics": [
+          "Block-level Elements",
+          "Button Element",
+          "Container Element",
+          "HTML Document Structure",
+          "Span Element"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "HTTP",
+          "HTTP Request Methods",
+          "URL"
+        ]
+      },
+      {
+        "topic": "Lists",
+        "subtopics": [
+          "Lists"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Break",
+          "For Loop",
+          "Pass",
+          "While Loop"
+        ]
+      },
+      {
+        "topic": "Media Queries",
+        "subtopics": [
+          "Media Queries"
+        ]
+      },
+      {
+        "topic": "Modern JS",
+        "subtopics": [
+          "this Keyword"
+        ]
+      },
+      {
+        "topic": "Objects",
+        "subtopics": [
+          "Accessing Object Properties",
+          "Objects"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "React Basics",
+        "subtopics": [
+          "Components",
+          "JSX",
+          "Props"
+        ]
+      },
+      {
+        "topic": "React Components",
+        "subtopics": [
+          "Class Components",
+          "Component Composition",
+          "Functional Components"
+        ]
+      },
+      {
+        "topic": "React Hooks",
+        "subtopics": [
+          "Custom Hooks",
+          "Rules of Hooks",
+          "useCallback",
+          "useContext",
+          "useEffect",
+          "useMemo",
+          "useReducer",
+          "useRef",
+          "useState"
+        ]
+      },
+      {
+        "topic": "React Router",
+        "subtopics": [
+          "Routing"
+        ]
+      },
+      {
+        "topic": "React State",
+        "subtopics": [
+          "Conditional Rendering",
+          "Forms in React",
+          "Lists and Keys",
+          "State and Events"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "Sizing Elements",
+        "subtopics": [
+          "Box Sizing",
+          "Max Size"
+        ]
+      },
+      {
+        "topic": "State Management",
+        "subtopics": [
+          "Context API",
+          "Redux"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "String Concatenation"
+        ]
+      },
+      {
+        "topic": "Tailwind CSS",
+        "subtopics": [
+          "Tailwind Theme Configuration"
+        ]
+      }
+    ]
+  },
+  "Programming with Problem Solving (DSA)": {
+    "DSA Coding": [
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Function Arguments"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      }
+    ],
+    "DSA MCQs": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "Arrays",
+          "Two Pointers"
+        ]
+      },
+      {
+        "topic": "Asynchronous JS",
+        "subtopics": [
+          "Synchronous vs Asynchronous Code"
+        ]
+      },
+      {
+        "topic": "Bit Manipulation",
+        "subtopics": [
+          "Bit Manipulation"
+        ]
+      },
+      {
+        "topic": "Complexity Analysis",
+        "subtopics": [
+          "Complexity Analysis"
+        ]
+      },
+      {
+        "topic": "CSS Box Model",
+        "subtopics": [
+          "Width"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "Docker",
+        "subtopics": [
+          "Containers"
+        ]
+      },
+      {
+        "topic": "Dynamic Programming",
+        "subtopics": [
+          "Dynamic Programming"
+        ]
+      },
+      {
+        "topic": "Forms",
+        "subtopics": [
+          "Form Events"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Function Arguments",
+          "Functions",
+          "Return Values"
+        ]
+      },
+      {
+        "topic": "Graphs",
+        "subtopics": [
+          "Graphs"
+        ]
+      },
+      {
+        "topic": "Hashing",
+        "subtopics": [
+          "Hashing"
+        ]
+      },
+      {
+        "topic": "Heaps",
+        "subtopics": [
+          "Heaps"
+        ]
+      },
+      {
+        "topic": "Linked List",
+        "subtopics": [
+          "Linked List"
+        ]
+      },
+      {
+        "topic": "Lists",
+        "subtopics": [
+          "Lists"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Continue",
+          "For Loop",
+          "Pass",
+          "While Loop"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Recursion",
+        "subtopics": [
+          "Backtracking",
+          "Recursion"
+        ]
+      },
+      {
+        "topic": "Scope and Libraries",
+        "subtopics": [
+          "Filter",
+          "Map",
+          "Reduce"
+        ]
+      },
+      {
+        "topic": "Searching",
+        "subtopics": [
+          "Searching"
+        ]
+      },
+      {
+        "topic": "Sizing Elements",
+        "subtopics": [
+          "Overflow"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "String Concatenation",
+          "Strings"
+        ]
+      },
+      {
+        "topic": "Trees",
+        "subtopics": [
+          "Binary Search Tree",
+          "Trees"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "String to Number Conversion"
+        ]
+      }
+    ],
+    "Python Coding": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "Arrays"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "URL"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Pass"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "Strings"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "String to Number Conversion"
+        ]
+      }
+    ]
+  },
+  "Software Engineering Fundamentals": {
+    "CS Fundamentals": [
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Data Types",
+          "User Input"
+        ]
+      },
+      {
+        "topic": "CS Fundamentals",
+        "subtopics": [
+          "Operating Systems"
+        ]
+      },
+      {
+        "topic": "CSS Basics",
+        "subtopics": [
+          "Font Family"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "CSS Grid",
+        "subtopics": [
+          "repeat Function"
+        ]
+      },
+      {
+        "topic": "Date & Time",
+        "subtopics": [
+          "Date Class",
+          "Time Class"
+        ]
+      },
+      {
+        "topic": "DBMS",
+        "subtopics": [
+          "Transactions"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Functions"
+        ]
+      },
+      {
+        "topic": "GitHub Practices",
+        "subtopics": [
+          "Commits"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "HTTP"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Break",
+          "Pass"
+        ]
+      },
+      {
+        "topic": "Objects",
+        "subtopics": [
+          "Objects"
+        ]
+      },
+      {
+        "topic": "OOP",
+        "subtopics": [
+          "Class Attributes",
+          "Class Methods",
+          "Method Overloading",
+          "Method Overriding"
+        ]
+      },
+      {
+        "topic": "OOPs",
+        "subtopics": [
+          "Abstraction",
+          "Encapsulation",
+          "Inheritance",
+          "Polymorphism"
+        ]
+      },
+      {
+        "topic": "Queues",
+        "subtopics": [
+          "Queues"
+        ]
+      },
+      {
+        "topic": "React Basics",
+        "subtopics": [
+          "Components"
+        ]
+      },
+      {
+        "topic": "React Router",
+        "subtopics": [
+          "Routing"
+        ]
+      },
+      {
+        "topic": "Scope and Libraries",
+        "subtopics": [
+          "Filter",
+          "Map",
+          "Math Module",
+          "Random Module",
+          "Reduce"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "Sizing Elements",
+        "subtopics": [
+          "Min Size"
+        ]
+      },
+      {
+        "topic": "SQL",
+        "subtopics": [
+          "Aggregations",
+          "Basic SQL Queries",
+          "Joins"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "String Methods",
+          "format Method"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "String to Number Conversion"
+        ]
+      }
+    ],
+    "Python Coding (OOPs)": [
+      {
+        "topic": "DBMS",
+        "subtopics": [
+          "Transactions"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Pass"
+        ]
+      },
+      {
+        "topic": "Objects",
+        "subtopics": [
+          "Objects"
+        ]
+      },
+      {
+        "topic": "OOP",
+        "subtopics": [
+          "Method Overriding"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "format Method"
+        ]
+      }
+    ],
+    "SQL Coding": [
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Type Checking",
+          "User Input"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "DBMS",
+        "subtopics": [
+          "Transactions"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Return Values"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Break"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Scope and Libraries",
+        "subtopics": [
+          "Filter",
+          "Map"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "SQL",
+        "subtopics": [
+          "Basic SQL Queries"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "Percent Operator Formatting",
+          "Strings"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "String to Number Conversion"
+        ]
+      }
+    ],
+    "SQL MCQs": [
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Data Types"
+        ]
+      },
+      {
+        "topic": "CS Fundamentals",
+        "subtopics": [
+          "DBMS"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "Date & Time",
+        "subtopics": [
+          "Date Class"
+        ]
+      },
+      {
+        "topic": "DBMS",
+        "subtopics": [
+          "Normalization",
+          "Transactions"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Function Call Stack",
+          "Functions",
+          "Return Values"
+        ]
+      },
+      {
+        "topic": "OOP",
+        "subtopics": [
+          "Instance Attributes"
+        ]
+      },
+      {
+        "topic": "Scope and Libraries",
+        "subtopics": [
+          "Reduce"
+        ]
+      },
+      {
+        "topic": "Sizing Elements",
+        "subtopics": [
+          "Min Size"
+        ]
+      },
+      {
+        "topic": "SQL",
+        "subtopics": [
+          "Aggregations",
+          "Basic SQL Queries",
+          "Joins"
+        ]
+      }
+    ]
+  },
+  "Backend Development": {
+    "Backend IDE Coding": [
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      }
+    ],
+    "Docker": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "map"
+        ]
+      },
+      {
+        "topic": "Docker",
+        "subtopics": [
+          "Containers"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      }
+    ],
+    "Git": [
+      {
+        "topic": "Git",
+        "subtopics": [
+          "Git Basics"
+        ]
+      },
+      {
+        "topic": "GitHub Practices",
+        "subtopics": [
+          "Commits"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      }
+    ],
+    "Linux": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "filter",
+          "reduce"
+        ]
+      },
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Data Types",
+          "typeof Operator"
+        ]
+      },
+      {
+        "topic": "CS Fundamentals",
+        "subtopics": [
+          "Operating Systems"
+        ]
+      },
+      {
+        "topic": "CSS Box Model",
+        "subtopics": [
+          "Width"
+        ]
+      },
+      {
+        "topic": "DOM",
+        "subtopics": [
+          "Keyboard Events"
+        ]
+      },
+      {
+        "topic": "File & Directory Management",
+        "subtopics": [
+          "Relative Path"
+        ]
+      },
+      {
+        "topic": "Forms",
+        "subtopics": [
+          "Form Events"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Function Arguments"
+        ]
+      },
+      {
+        "topic": "Git",
+        "subtopics": [
+          "Git Basics"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "HTTP"
+        ]
+      },
+      {
+        "topic": "Linux",
+        "subtopics": [
+          "Linux Basics"
+        ]
+      },
+      {
+        "topic": "Lists",
+        "subtopics": [
+          "Lists"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Pass"
+        ]
+      },
+      {
+        "topic": "Node.js",
+        "subtopics": [
+          "Express Basics",
+          "REST APIs"
+        ]
+      },
+      {
+        "topic": "Objects",
+        "subtopics": [
+          "Accessing Object Properties"
+        ]
+      },
+      {
+        "topic": "OOPs",
+        "subtopics": [
+          "Abstraction"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "React Basics",
+        "subtopics": [
+          "Components"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "Implicit Type Conversion"
+        ]
+      }
+    ],
+    "Node.js": [
+      {
+        "topic": "Arrays",
+        "subtopics": [
+          "Arrays",
+          "filter",
+          "forEach",
+          "reduce"
+        ]
+      },
+      {
+        "topic": "Asynchronous JS",
+        "subtopics": [
+          "Async Await",
+          "Promises",
+          "Synchronous vs Asynchronous Code",
+          "Try Catch Error Handling"
+        ]
+      },
+      {
+        "topic": "Authentication",
+        "subtopics": [
+          "Authentication and Authorization"
+        ]
+      },
+      {
+        "topic": "Basics",
+        "subtopics": [
+          "Comments",
+          "Console Output",
+          "Data Types",
+          "Variables",
+          "typeof Operator"
+        ]
+      },
+      {
+        "topic": "Conditional Statements",
+        "subtopics": [
+          "Switch Statement"
+        ]
+      },
+      {
+        "topic": "CSS Flexbox",
+        "subtopics": [
+          "Order"
+        ]
+      },
+      {
+        "topic": "DBMS",
+        "subtopics": [
+          "Transactions"
+        ]
+      },
+      {
+        "topic": "Deployment",
+        "subtopics": [
+          "Environment Variables"
+        ]
+      },
+      {
+        "topic": "Functions",
+        "subtopics": [
+          "Arrow Functions",
+          "Function Arguments",
+          "Functions",
+          "Return Values"
+        ]
+      },
+      {
+        "topic": "GitHub Practices",
+        "subtopics": [
+          "Commits",
+          "Documentation"
+        ]
+      },
+      {
+        "topic": "Hashing",
+        "subtopics": [
+          "Hashing"
+        ]
+      },
+      {
+        "topic": "HTTP & Fetch",
+        "subtopics": [
+          "Fetch API",
+          "HTTP",
+          "HTTP Request Methods",
+          "URL"
+        ]
+      },
+      {
+        "topic": "Loops",
+        "subtopics": [
+          "Break",
+          "Continue",
+          "For Loop",
+          "While Loop"
+        ]
+      },
+      {
+        "topic": "Node.js",
+        "subtopics": [
+          "Async Processing",
+          "CRUD Operations",
+          "Express Basics",
+          "Middleware",
+          "REST APIs"
+        ]
+      },
+      {
+        "topic": "Objects",
+        "subtopics": [
+          "Accessing Object Properties",
+          "Objects"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Server-Sent Events",
+        "subtopics": [
+          "SSE"
+        ]
+      },
+      {
+        "topic": "Strings",
+        "subtopics": [
+          "String Length",
+          "String Methods"
+        ]
+      },
+      {
+        "topic": "Type Conversion",
+        "subtopics": [
+          "Implicit Type Conversion",
+          "String to Number Conversion",
+          "Truthy and Falsy Values"
+        ]
+      }
+    ],
+    "Node.js Coding": [
+      {
+        "topic": "Authentication",
+        "subtopics": [
+          "Authentication and Authorization"
+        ]
+      },
+      {
+        "topic": "Operators",
+        "subtopics": [
+          "Logical Operators"
+        ]
+      },
+      {
+        "topic": "Sorting",
+        "subtopics": [
+          "Sorting"
+        ]
+      }
+    ]
+  }
+}

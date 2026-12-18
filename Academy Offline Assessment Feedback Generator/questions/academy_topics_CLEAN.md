@@ -1,0 +1,761 @@
+# Academy Offline — Topics & Subtopics (content-verified)
+
+Built from question CSVs using content + tags; CSV Topic/Subtopic used as hints only.
+
+- **Frontend Development**: 2952 questions, 45 topics (312 needed content/tag correction vs thin CSV labels)
+- **Programming with Problem Solving (DSA)**: 431 questions, 25 topics (396 needed content/tag correction vs thin CSV labels)
+- **Software Engineering Fundamentals**: 351 questions, 24 topics (0 needed content/tag correction vs thin CSV labels)
+- **Backend Development**: 410 questions, 31 topics (40 needed content/tag correction vs thin CSV labels)
+
+## Frontend Development
+
+### HTML & CSS MCQs
+- **Arrays**
+  - reduce
+- **Basics**
+  - Console Output
+- **CSS Backgrounds**
+  - Background Color
+  - Background Image
+  - Background Size
+  - Linear Gradients
+- **CSS Basics**
+  - CSS Syntax
+  - Font Family
+  - Font Size
+  - Font Style
+  - Font Weight
+  - Hex Color Codes
+  - Text Align
+  - Text Color
+- **CSS Box Model**
+  - Border Color
+  - Height
+  - Margin
+  - Margin Auto
+  - Padding
+  - Width
+- **CSS Flexbox**
+  - Align Items
+  - Flex Container
+  - Flex Direction
+  - Flex Wrap
+  - Justify Content
+  - Order
+- **CSS Grid**
+  - Grid Content Alignment
+  - Grid Template Columns
+- **CSS Inheritance and Specificity**
+  - !important
+  - CSS Inheritance
+  - CSS Specificity
+  - Inline Styles
+- **CSS Positioning**
+  - Absolute Position
+  - Fixed Position
+  - Relative Position
+- **CSS Selectors**
+  - Class Selector
+  - Type Selector
+  - Universal Selector
+- **Forms**
+  - General
+  - HTML Forms
+- **Graphs**
+  - Graphs
+- **HTML Basics**
+  - Button Element
+  - HTML Document Structure
+  - Heading Element
+  - Image Element
+  - Inline Elements
+  - Paragraph Element
+- **HTML Hyperlinks**
+  - Anchor Element
+  - Same Page Navigation
+- **HTML Lists**
+  - Ordered List
+  - Unordered List
+- **HTML5**
+  - Audio Element
+  - Video Element
+- **HTTP & Fetch**
+  - HTTP
+  - URL
+- **Loops**
+  - For Loop
+- **Media Queries**
+  - Media Queries
+- **Operators**
+  - Logical Operators
+- **Server-Sent Events**
+  - SSE
+- **Sizing Elements**
+  - Box Sizing
+  - Overflow
+- **Tailwind CSS**
+  - Tailwind Utility Classes
+- **Type Conversion**
+  - String to Number Conversion
+
+### JavaScript Coding
+- **Arrays**
+  - Array Methods
+- **Asynchronous JS**
+  - Promises
+- **Conditional Statements**
+  - Ternary Operator
+- **Functions**
+  - Default Parameters
+- **Modern JS**
+  - Rest Parameter
+- **Strings**
+  - String Methods
+
+### JavaScript MCQs
+- **API Calls**
+  - Fetching Data with Hooks
+- **Arrays**
+  - Array Indexing
+  - Array Methods
+  - Arrays
+  - filter
+  - forEach
+  - map
+  - reduce
+- **Asynchronous JS**
+  - Async Await
+  - Creating Promises
+  - Promises
+  - Schedulers
+  - Synchronous vs Asynchronous Code
+  - Try Catch Error Handling
+- **Authentication**
+  - Authentication and Authorization
+- **Basics**
+  - Console Output
+  - Data Types
+  - Declaring Variables
+  - Variables
+  - typeof Operator
+- **Conditional Statements**
+  - Else If
+  - Nested Conditionals
+  - Switch Statement
+  - Ternary Operator
+- **CSS Backgrounds**
+  - Background Color
+- **CSS Basics**
+  - CSS Syntax
+  - Font Family
+  - Font Size
+  - Text Color
+- **CSS Box Model**
+  - Border Color
+  - Height
+- **CSS Flexbox**
+  - Order
+- **CSS Grid**
+  - Grid Template Columns
+  - Grid Template Rows
+  - repeat Function
+- **Dictionaries**
+  - Dictionaries
+- **DOM**
+  - DOM Selection
+  - Event Listeners
+  - Event Object
+  - Keyboard Events
+- **Forms**
+  - Form Events
+  - General
+  - HTML Forms
+  - preventDefault
+- **Functions**
+  - Arrow Functions
+  - Callback Functions
+  - Closures
+  - Default Parameters
+  - Function Arguments
+  - Function Expression
+  - Functions
+  - Hoisting
+  - Recursion
+  - Return Values
+  - Scope
+- **HTML Basics**
+  - Block-level Elements
+  - HTML Document Structure
+  - Inline Elements
+- **HTML Lists**
+  - Ordered List
+- **HTTP & Fetch**
+  - Fetch API
+  - HTTP
+  - HTTP Response Object
+  - URL
+- **Loops**
+  - Break
+  - Continue
+  - For Loop
+  - Nested Loops
+  - Pass
+  - While Loop
+- **Media Queries**
+  - Media Queries
+- **Modern JS**
+  - Constructor Functions
+  - Factory Functions
+  - JS Classes
+  - Rest Parameter
+  - Spread Operator
+  - this Keyword
+- **Objects**
+  - Accessing Object Properties
+  - Object Destructuring
+  - Object Methods
+  - Objects
+- **Operators**
+  - Logical Operators
+  - Loose vs Strict Equality
+- **Performance Optimization**
+  - Debouncing
+- **React Basics**
+  - JSX
+- **React Hooks**
+  - useState
+- **React Router**
+  - Routing
+- **Server-Sent Events**
+  - SSE
+- **Sizing Elements**
+  - Max Size
+- **Strings**
+  - String Concatenation
+  - Strings
+  - Template Literals
+- **Type Conversion**
+  - Boolean Conversion
+  - Implicit Type Conversion
+  - String to Number Conversion
+  - Truthy and Falsy Values
+
+### Production Ready MCQs
+- **Arrays**
+  - reduce
+- **Asynchronous JS**
+  - Synchronous vs Asynchronous Code
+- **Basics**
+  - Data Types
+- **Deployment**
+  - Vercel Deployment
+- **Functions**
+  - Function Arguments
+  - Functions
+- **GitHub Practices**
+  - Commits
+  - Documentation
+- **HTTP & Fetch**
+  - Fetch API
+  - URL
+- **Loops**
+  - Break
+  - Pass
+- **Operators**
+  - Logical Operators
+- **Project Approach**
+  - 7-Step Approach
+  - Requirement Document
+- **React Basics**
+  - Components
+- **React Router**
+  - Routing
+
+### React IDE Coding
+- **Authentication**
+  - Authentication and Authorization
+- **HTTP & Fetch**
+  - HTTP
+- **React Basics**
+  - Components
+- **React Components**
+  - Functional Components
+- **React Hooks**
+  - useState
+- **React Router**
+  - Routing
+- **State Management**
+  - Context API
+
+### React MCQs
+- **API Calls**
+  - Fetching Data with Hooks
+- **Arrays**
+  - Arrays
+  - Mutability
+  - forEach
+  - map
+  - reduce
+- **Asynchronous JS**
+  - Async Await
+  - Promises
+  - Schedulers
+  - Synchronous vs Asynchronous Code
+  - Try Catch Error Handling
+- **Authentication**
+  - Authentication and Authorization
+- **Basics**
+  - Console Output
+  - Data Types
+  - Declaring Variables
+  - Type Checking
+  - User Input
+  - Variables
+- **Conditional Statements**
+  - Ternary Operator
+- **CSS Basics**
+  - CSS Syntax
+- **CSS Flexbox**
+  - Flex Container
+  - Order
+- **Deployment**
+  - Environment Variables
+- **DOM**
+  - DOM Manipulation
+  - DOM Selection
+  - Event Listeners
+- **Forms**
+  - General
+  - HTML Forms
+  - preventDefault
+- **Functions**
+  - Arrow Functions
+  - Function Arguments
+  - Function Expression
+  - Functions
+  - Scope
+- **HTML Basics**
+  - Block-level Elements
+  - Button Element
+  - Container Element
+  - HTML Document Structure
+  - Span Element
+- **HTTP & Fetch**
+  - HTTP
+  - HTTP Request Methods
+  - URL
+- **Lists**
+  - Lists
+- **Loops**
+  - Break
+  - For Loop
+  - Pass
+  - While Loop
+- **Media Queries**
+  - Media Queries
+- **Modern JS**
+  - this Keyword
+- **Objects**
+  - Accessing Object Properties
+  - Objects
+- **Operators**
+  - Logical Operators
+- **React Basics**
+  - Components
+  - JSX
+  - Props
+- **React Components**
+  - Class Components
+  - Component Composition
+  - Functional Components
+- **React Hooks**
+  - Custom Hooks
+  - Rules of Hooks
+  - useCallback
+  - useContext
+  - useEffect
+  - useMemo
+  - useReducer
+  - useRef
+  - useState
+- **React Router**
+  - Routing
+- **React State**
+  - Conditional Rendering
+  - Forms in React
+  - Lists and Keys
+  - State and Events
+- **Server-Sent Events**
+  - SSE
+- **Sizing Elements**
+  - Box Sizing
+  - Max Size
+- **State Management**
+  - Context API
+  - Redux
+- **Strings**
+  - String Concatenation
+- **Tailwind CSS**
+  - Tailwind Theme Configuration
+
+## Programming with Problem Solving (DSA)
+
+### DSA Coding
+- **Functions**
+  - Function Arguments
+- **Operators**
+  - Logical Operators
+
+### DSA MCQs
+- **Arrays**
+  - Arrays
+  - Two Pointers
+- **Asynchronous JS**
+  - Synchronous vs Asynchronous Code
+- **Bit Manipulation**
+  - Bit Manipulation
+- **Complexity Analysis**
+  - Complexity Analysis
+- **CSS Box Model**
+  - Width
+- **CSS Flexbox**
+  - Order
+- **Docker**
+  - Containers
+- **Dynamic Programming**
+  - Dynamic Programming
+- **Forms**
+  - Form Events
+- **Functions**
+  - Function Arguments
+  - Functions
+  - Return Values
+- **Graphs**
+  - Graphs
+- **Hashing**
+  - Hashing
+- **Heaps**
+  - Heaps
+- **Linked List**
+  - Linked List
+- **Lists**
+  - Lists
+- **Loops**
+  - Continue
+  - For Loop
+  - Pass
+  - While Loop
+- **Operators**
+  - Logical Operators
+- **Recursion**
+  - Backtracking
+  - Recursion
+- **Scope and Libraries**
+  - Filter
+  - Map
+  - Reduce
+- **Searching**
+  - Searching
+- **Sizing Elements**
+  - Overflow
+- **Strings**
+  - String Concatenation
+  - Strings
+- **Trees**
+  - Binary Search Tree
+  - Trees
+- **Type Conversion**
+  - String to Number Conversion
+
+### Python Coding
+- **Arrays**
+  - Arrays
+- **CSS Flexbox**
+  - Order
+- **HTTP & Fetch**
+  - URL
+- **Loops**
+  - Pass
+- **Operators**
+  - Logical Operators
+- **Strings**
+  - Strings
+- **Type Conversion**
+  - String to Number Conversion
+
+## Software Engineering Fundamentals
+
+### CS Fundamentals
+- **Basics**
+  - Data Types
+  - User Input
+- **CS Fundamentals**
+  - Operating Systems
+- **CSS Basics**
+  - Font Family
+- **CSS Flexbox**
+  - Order
+- **CSS Grid**
+  - repeat Function
+- **Date & Time**
+  - Date Class
+  - Time Class
+- **DBMS**
+  - Transactions
+- **Functions**
+  - Functions
+- **GitHub Practices**
+  - Commits
+- **HTTP & Fetch**
+  - HTTP
+- **Loops**
+  - Break
+  - Pass
+- **Objects**
+  - Objects
+- **OOP**
+  - Class Attributes
+  - Class Methods
+  - Method Overloading
+  - Method Overriding
+- **OOPs**
+  - Abstraction
+  - Encapsulation
+  - Inheritance
+  - Polymorphism
+- **Queues**
+  - Queues
+- **React Basics**
+  - Components
+- **React Router**
+  - Routing
+- **Scope and Libraries**
+  - Filter
+  - Map
+  - Math Module
+  - Random Module
+  - Reduce
+- **Server-Sent Events**
+  - SSE
+- **Sizing Elements**
+  - Min Size
+- **SQL**
+  - Aggregations
+  - Basic SQL Queries
+  - Joins
+- **Strings**
+  - String Methods
+  - format Method
+- **Type Conversion**
+  - String to Number Conversion
+
+### Python Coding (OOPs)
+- **DBMS**
+  - Transactions
+- **Loops**
+  - Pass
+- **Objects**
+  - Objects
+- **OOP**
+  - Method Overriding
+- **Operators**
+  - Logical Operators
+- **Strings**
+  - format Method
+
+### SQL Coding
+- **Basics**
+  - Type Checking
+  - User Input
+- **CSS Flexbox**
+  - Order
+- **DBMS**
+  - Transactions
+- **Functions**
+  - Return Values
+- **Loops**
+  - Break
+- **Operators**
+  - Logical Operators
+- **Scope and Libraries**
+  - Filter
+  - Map
+- **Server-Sent Events**
+  - SSE
+- **SQL**
+  - Basic SQL Queries
+- **Strings**
+  - Percent Operator Formatting
+  - Strings
+- **Type Conversion**
+  - String to Number Conversion
+
+### SQL MCQs
+- **Basics**
+  - Data Types
+- **CS Fundamentals**
+  - DBMS
+- **CSS Flexbox**
+  - Order
+- **Date & Time**
+  - Date Class
+- **DBMS**
+  - Normalization
+  - Transactions
+- **Functions**
+  - Function Call Stack
+  - Functions
+  - Return Values
+- **OOP**
+  - Instance Attributes
+- **Scope and Libraries**
+  - Reduce
+- **Sizing Elements**
+  - Min Size
+- **SQL**
+  - Aggregations
+  - Basic SQL Queries
+  - Joins
+
+## Backend Development
+
+### Backend IDE Coding
+- **Operators**
+  - Logical Operators
+
+### Docker
+- **Arrays**
+  - map
+- **Docker**
+  - Containers
+- **Server-Sent Events**
+  - SSE
+
+### Git
+- **Git**
+  - Git Basics
+- **GitHub Practices**
+  - Commits
+- **Operators**
+  - Logical Operators
+
+### Linux
+- **Arrays**
+  - filter
+  - reduce
+- **Basics**
+  - Data Types
+  - typeof Operator
+- **CS Fundamentals**
+  - Operating Systems
+- **CSS Box Model**
+  - Width
+- **DOM**
+  - Keyboard Events
+- **File & Directory Management**
+  - Relative Path
+- **Forms**
+  - Form Events
+- **Functions**
+  - Function Arguments
+- **Git**
+  - Git Basics
+- **HTTP & Fetch**
+  - HTTP
+- **Linux**
+  - Linux Basics
+- **Lists**
+  - Lists
+- **Loops**
+  - Pass
+- **Node.js**
+  - Express Basics
+  - REST APIs
+- **Objects**
+  - Accessing Object Properties
+- **OOPs**
+  - Abstraction
+- **Operators**
+  - Logical Operators
+- **React Basics**
+  - Components
+- **Server-Sent Events**
+  - SSE
+- **Type Conversion**
+  - Implicit Type Conversion
+
+### Node.js
+- **Arrays**
+  - Arrays
+  - filter
+  - forEach
+  - reduce
+- **Asynchronous JS**
+  - Async Await
+  - Promises
+  - Synchronous vs Asynchronous Code
+  - Try Catch Error Handling
+- **Authentication**
+  - Authentication and Authorization
+- **Basics**
+  - Comments
+  - Console Output
+  - Data Types
+  - Variables
+  - typeof Operator
+- **Conditional Statements**
+  - Switch Statement
+- **CSS Flexbox**
+  - Order
+- **DBMS**
+  - Transactions
+- **Deployment**
+  - Environment Variables
+- **Functions**
+  - Arrow Functions
+  - Function Arguments
+  - Functions
+  - Return Values
+- **GitHub Practices**
+  - Commits
+  - Documentation
+- **Hashing**
+  - Hashing
+- **HTTP & Fetch**
+  - Fetch API
+  - HTTP
+  - HTTP Request Methods
+  - URL
+- **Loops**
+  - Break
+  - Continue
+  - For Loop
+  - While Loop
+- **Node.js**
+  - Async Processing
+  - CRUD Operations
+  - Express Basics
+  - Middleware
+  - REST APIs
+- **Objects**
+  - Accessing Object Properties
+  - Objects
+- **Operators**
+  - Logical Operators
+- **Server-Sent Events**
+  - SSE
+- **Strings**
+  - String Length
+  - String Methods
+- **Type Conversion**
+  - Implicit Type Conversion
+  - String to Number Conversion
+  - Truthy and Falsy Values
+
+### Node.js Coding
+- **Authentication**
+  - Authentication and Authorization
+- **Operators**
+  - Logical Operators
+- **Sorting**
+  - Sorting

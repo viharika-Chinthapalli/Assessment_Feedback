@@ -63,12 +63,19 @@ def build_feedback_html(
 
     topic_rows_html = []
     for row in analysis.get("topic_rows") or []:
-        topic = row.get("topic") or ""
-        subtopic = row.get("subtopic") or ""
-        if not topic and not subtopic and row.get("topic_area"):
+        topic = (row.get("topic") or "").strip()
+        subtopic = (row.get("subtopic") or "").strip()
+        if (not topic or not subtopic) and row.get("topic_area"):
             parts = str(row["topic_area"]).split(" › ", 1)
-            topic = parts[0]
-            subtopic = parts[1] if len(parts) > 1 else parts[0]
+            if not topic:
+                topic = parts[0].strip()
+            if not subtopic:
+                subtopic = parts[1].strip() if len(parts) > 1 else ""
+        # Never duplicate the same label into both columns
+        if topic and subtopic and topic.lower() == subtopic.lower():
+            subtopic = ""
+        if not subtopic:
+            subtopic = "—"
         level = str(row.get("level") or "")
         color = LEVEL_COLORS.get(level.strip().lower(), "#333333")
         topic_rows_html.append(

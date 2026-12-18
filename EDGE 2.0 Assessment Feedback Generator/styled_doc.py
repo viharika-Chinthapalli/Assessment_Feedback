@@ -177,8 +177,8 @@ def _topics_table(doc: Document, topic_rows: list[dict]) -> None:
     if not topic_rows:
         _add_body(doc, "Topic-level breakdown unavailable for this attempt.", italic=True)
         return
-    table = doc.add_table(rows=1 + len(topic_rows), cols=3)
-    for i, h in enumerate(["Section", "Topic area", "Your level"]):
+    table = doc.add_table(rows=1 + len(topic_rows), cols=4)
+    for i, h in enumerate(["Section", "Topic", "Subtopic", "Your level"]):
         cell = table.rows[0].cells[i]
         _cell_text(cell, h, bold=True, size=10, color=RGBColor(0xFF, 0xFF, 0xFF))
         _shade_cell(cell, HEADER_BG)
@@ -189,20 +189,30 @@ def _topics_table(doc: Document, topic_rows: list[dict]) -> None:
         "partial": RGBColor(0xB3, 0x6B, 0x00),
         "needs work": RGBColor(0xB0, 0x2A, 0x37),
         "not attempted": RGBColor(0x66, 0x66, 0x66),
+        "advance": RGBColor(0x1B, 0x7A, 0x3A),
+        "intermediate": RGBColor(0xB3, 0x6B, 0x00),
+        "beginner": RGBColor(0xB0, 0x2A, 0x37),
     }
     for r, row in enumerate(topic_rows, start=1):
         level = str(row.get("level") or "")
         color = level_colors.get(level.strip().lower(), RGBColor(0x33, 0x33, 0x33))
-        vals = [row.get("section", ""), row.get("topic_area", ""), level]
+        topic = (row.get("topic") or "").strip()
+        subtopic = (row.get("subtopic") or "").strip()
+        if not topic and row.get("topic_area"):
+            parts = str(row["topic_area"]).split(" › ", 1)
+            topic = parts[0].strip()
+            if not subtopic and len(parts) > 1:
+                subtopic = parts[1].strip()
+        vals = [row.get("section", ""), topic, subtopic, level]
         for c, val in enumerate(vals):
             cell = table.rows[r].cells[c]
             _cell_text(
                 cell,
                 str(val),
                 size=10,
-                bold=(c == 2),
-                color=color if c == 2 else None,
-                center=(c == 2),
+                bold=(c == 3),
+                color=color if c == 3 else None,
+                center=(c == 3),
             )
             if r % 2 == 0:
                 _shade_cell(cell, ALT_ROW_BG)
@@ -262,7 +272,7 @@ def build_feedback_docx_bytes(
     _add_subheading(doc, "Where you stood, topic by topic")
     _add_body(
         doc,
-        "Each topic below is marked Strong, Partial, Needs work or Not Attempted, "
+        "Each topic below is marked Beginner, Intermediate, Advance or Not Attempted, "
         "based on the marks you scored in that part of the paper.",
         size=9,
         italic=True,

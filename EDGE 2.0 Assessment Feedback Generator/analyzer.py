@@ -3,11 +3,46 @@
 from __future__ import annotations
 
 import json
+import re
 
 from config import CS_MCQ, DSA_CODING, SECTION_META, SECTION_ORDER, SQL_CODING, SQL_MCQ
 from llm_client import chat_json
 from processor import StudentData, compute_scores
 from topics import build_topic_stats
+
+
+def _strip_mark_remarks(text: str) -> str:
+    if not text:
+        return text
+    s = str(text)
+    s = re.sub(r"\bfull marks\b", "", s, flags=re.I)
+    s = re.sub(r"\bpartial marks\b", "", s, flags=re.I)
+    s = re.sub(r"\(\s*\d+\s*/\s*\d+\s*\)", "", s)
+    s = re.sub(r"\b\d+\s*/\s*\d+\b", "", s)
+    s = re.sub(r"\bscored\s+\d+(?:\.\d+)?\s+out of\s+\d+(?:\.\d+)?\b", "", s, flags=re.I)
+    s = re.sub(r"\b\d+(?:\.\d+)?\s+out of\s+\d+(?:\.\d+)?\b", "", s, flags=re.I)
+    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"\s+([,.;:])", r"\1", s)
+    s = re.sub(r"\(\s*\)", "", s)
+    return s.strip(" ,;:-")
+
+
+def _sanitize_coaching(result: dict) -> dict:
+    for key in ("what_went_well", "where_you_lost_marks", "what_to_work_on_next"):
+        items = result.get(key)
+        if isinstance(items, list):
+            cleaned = []
+            for item in items:
+                if isinstance(item, str):
+                    t = _strip_mark_remarks(item)
+                    if t:
+                        cleaned.append(t)
+                else:
+                    cleaned.append(item)
+            result[key] = cleaned
+    if isinstance(result.get("final_summary"), str):
+        result["final_summary"] = _strip_mark_remarks(result["final_summary"])
+    return result
 
 
 def _mcq_stats(student: StudentData, section: str) -> dict:
@@ -87,26 +122,29 @@ Rules (critical):
 - Use ONLY the provided scores, topic_rows_computed levels, coding attempt signals, and MCQ correct/incorrect counts.
 - Never invent scores, cutoffs, or question text. Never quote problems, options, IDs, or code.
 - Tone: calm, professional, encouraging, specific — like a senior coach, not a rubric dump.
+- Levels use ONLY: Beginner / Intermediate / Advance / Not Attempted.
 
 NARRATIVE STYLE (match this depth; write original wording, do not copy stock phrases):
-Each bullet should be 1–3 full sentences. Mention real scores as "X out of Y" when available.
+Each bullet should be 1–3 full sentences.
 Name concrete topics from topic_rows_computed (e.g. Polymorphism, Normalization, Graph Traversal, CPU Scheduling).
+Do NOT write mark remarks: no "full marks", "out of", "(2/2)", "(15/15)", or "X/Y" fractions
+in bullets or summary. Use levels and topic names only (overall score stays in result_line / scores table).
 
 what_went_well — 3 to 5 bullets covering:
-- Sections that held up, with score (e.g. SQL / CS Fundamentals) and which topics carried them (Strong/Partial).
+- Sections / topics that held up at Advance or Intermediate level (no mark fractions).
 - Coding basics if submissions show working attempts on opening problems.
 - Any clear bright spots in OOPS, DBMS, OS, Networks, SQL, or DSA topics.
 
 where_you_lost_marks — 3 to 5 bullets covering:
-- The main shortfall section with score (especially DSA Coding if low).
+- The main shortfall section or Beginner / Not Attempted topics (especially DSA Coding if weak).
 - Pattern of unattempted vs attempted coding topics.
-- Uneven fundamentals (e.g. strong OOPS/DBMS, weak Computer Networks / Memory Management) and how that pulls the section down.
+- Uneven fundamentals (e.g. strong OOPS/DBMS, weak Computer Networks / Memory Management).
 
 what_to_work_on_next — 4 to 6 actionable bullets covering:
 - Specific topic drills (Graphs: BFS/DFS then shortest path; DP: recursion → memo → table; Networks: layers, TCP vs UDP, URL journey).
 - Study method that is practical and timed.
 - Testing habit before submit (empty / single / max constraint cases) when coding was weak.
-- Prioritise Needs work / Not Attempted topics from topic_rows_computed.
+- Prioritise Beginner / Not Attempted topics from topic_rows_computed.
 
 Return JSON:
 {
@@ -164,13 +202,17 @@ def analyze_student(student: StudentData, provisional_status: str | None = None)
         },
         "instructions": (
             "Write detailed coaching bullets like a finished student report. "
-            "Use score_snapshot numbers and topic_rows_computed topic names/levels. "
+            "Use topic_rows_computed topic names/levels. Do not put mark fractions "
+            "like (2/2) or 'full marks' in bullets. "
             "Original professional wording only — do not paste generic templates."
         ),
     }
     result = chat_json(SYSTEM_PROMPT, json.dumps(user, ensure_ascii=False))
+    if not isinstance(result, dict):
+        result = {}
     # Always use deterministic detailed topics in the student document
     result["topic_rows"] = ctx["topic_rows_computed"]
+    result = _sanitize_coaching(result)
     result["_scores"] = ctx["scores"]
     result["_mcq"] = {"cs": ctx["cs_mcq"], "sql": ctx["sql_mcq"]}
     result["_flags"] = ctx["data_flags"]

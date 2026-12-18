@@ -125,14 +125,19 @@ def build_feedback_document(
     lines.append("Where you stood, topic by topic")
     lines.append("")
     lines.append(
-        "Each topic below is marked Strong, Partial, Needs work or Not Attempted, "
+        "Each topic below is marked Beginner, Intermediate, Advance or Not Attempted, "
         "based on the marks you scored in that part of the paper."
     )
     lines.append("")
     lines.append("Section\tTopic area\tYour level")
     for row in analysis.get("topic_rows") or []:
+        topic = (row.get("topic") or "").strip()
+        subtopic = (row.get("subtopic") or "").strip()
+        area = row.get("topic_area") or (
+            f"{topic} › {subtopic}" if topic or subtopic else ""
+        )
         lines.append(
-            f"{row.get('section', '')}\t{row.get('topic_area', '')}\t{row.get('level', '')}"
+            f"{row.get('section', '')}\t{topic or area}\t{subtopic}\t{row.get('level', '')}"
         )
     lines.append("")
     lines.append("Highlights from this attempt")

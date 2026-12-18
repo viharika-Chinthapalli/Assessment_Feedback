@@ -494,16 +494,133 @@ def list_cached_feedbacks() -> list[dict[str, Any]]:
         if not excel.is_file():
             continue
         tag = meta.get("specific_tag") or meta_path.parent.name
+        title = meta.get("assessment_title") or ""
         items.append(
             {
                 "specific_tag": tag,
                 "display_name": meta.get("display_name")
                 or readable_feedback_label(tag),
-                "assessment_title": meta.get("assessment_title") or "",
+                "assessment_title": title,
+                "cache_key": meta.get("cache_key")
+                or _safe_cache_key(tag, title or None),
                 "student_count": int(meta.get("student_count") or 0),
                 "generated_at": meta.get("generated_at") or "",
                 "path": str(excel),
+                "cache_dir": str(meta_path.parent),
             }
         )
     items.sort(key=lambda x: x.get("generated_at") or "", reverse=True)
     return items
+
+
+def _collect_uuids_from_cache_dir(folder: Path) -> list[str]:
+    uuids: list[str] = []
+    csv_path = folder / "feedback.csv"
+    if csv_path.is_file():
+        try:
+            df = pd.read_csv(csv_path, dtype=str).fillna("")
+            if "feedback_uuid" in df.columns:
+                uuids.extend(
+                    str(u).strip()
+                    for u in df["feedback_uuid"].tolist()
+                    if str(u).strip()
+                )
+        except Exception:  # noqa: BLE001
+            pass
+    html_dir = folder / "html"
+    if html_dir.is_dir():
+        for html_path in html_dir.glob("*.html"):
+            stem = html_path.stem
+            if len(stem) >= 32 and "-" in stem:
+                uuids.append(stem)
+            elif len(stem) == 32:
+                uuids.append(stem)
+    return list(dict.fromkeys(uuids))
+
+
+def _purge_uuids(uuids: list[str]) -> None:
+    import json
+
+    if not uuids:
+        return
+    by_uuid_dir = CACHE_ROOT / "by_uuid"
+    for uid in uuids:
+        path = by_uuid_dir / f"{uid}.html"
+        if path.is_file():
+            try:
+                path.unlink()
+            except OSError:
+                pass
+    index_path = CACHE_ROOT / "uuid_index.json"
+    if not index_path.is_file():
+        return
+    try:
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    if not isinstance(data, dict):
+        return
+    changed = False
+    for uid in uuids:
+        if uid in data:
+            del data[uid]
+            changed = True
+    if changed:
+        index_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def delete_cached_feedback(
+    specific_tag: str,
+    *,
+    assessment_title: str | None = None,
+    cache_key: str | None = None,
+) -> bool:
+    """Delete one saved college cache (folder + public UUID HTML copies)."""
+    import shutil
+
+    if cache_key:
+        folder = cache_paths_from_key(cache_key)["dir"]
+    else:
+        folder = cache_paths(specific_tag, assessment_title)["dir"]
+    if not folder.is_dir():
+        return False
+    uuids = _collect_uuids_from_cache_dir(folder)
+    try:
+        shutil.rmtree(folder)
+    except OSError:
+        return False
+    _purge_uuids(uuids)
+    return True
+
+
+def delete_all_cached_feedbacks() -> int:
+    """Delete every saved college cache. Returns number of folders removed."""
+    import shutil
+
+    if not CACHE_ROOT.is_dir():
+        return 0
+    removed = 0
+    for meta_path in list(CACHE_ROOT.glob("*/meta.json")):
+        folder = meta_path.parent
+        if folder.name in ("by_uuid",):
+            continue
+        uuids = _collect_uuids_from_cache_dir(folder)
+        try:
+            shutil.rmtree(folder)
+            removed += 1
+            _purge_uuids(uuids)
+        except OSError:
+            continue
+    by_uuid = CACHE_ROOT / "by_uuid"
+    if by_uuid.is_dir():
+        try:
+            shutil.rmtree(by_uuid)
+        except OSError:
+            pass
+    index_path = CACHE_ROOT / "uuid_index.json"
+    if index_path.is_file():
+        try:
+            index_path.unlink()
+        except OSError:
+            pass
+    return removed

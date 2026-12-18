@@ -60,6 +60,8 @@ _apply_streamlit_secrets()
 from bigquery_client import edge_data_start_date  # noqa: E402
 from week_feedback_service import (  # noqa: E402
     apply_llm_settings,
+    delete_all_cached_feedbacks,
+    delete_cached_feedback,
     find_matching_tags,
     generate_feedback_rows,
     get_cached_feedback,
@@ -232,20 +234,76 @@ with st.sidebar:
                 f"{item.get('student_count', 0)} students · {item.get('generated_at') or ''}"
             )
             title_key = (item.get("assessment_title") or "").strip()
-            load_key = f"load_{tag}_{title_key}"[:80]
-            if st.button("Load saved", key=load_key):
-                cached = get_cached_feedback(tag, assessment_title=title_key or None)
-                if cached and cached.get("preview_rows"):
-                    st.session_state["result_rows"] = cached["preview_rows"]
-                    st.session_state["zip_bytes"] = cached.get("zip_bytes")
-                    st.session_state["zip_name"] = cached.get("zip_name")
-                    st.session_state["from_cache"] = True
-                    st.session_state["active_tag"] = label
-                    st.success("Loaded saved reports.")
-                elif cached:
-                    st.warning("Cache exists but no reports found. Regenerate.")
-                else:
-                    st.error("Cache missing.")
+            cache_key = (item.get("cache_key") or "").strip()
+            id_suffix = (cache_key or f"{tag}_{title_key}")[:60]
+            pending_key = f"pending_delete_{id_suffix}"
+            c_load, c_del = st.columns(2)
+            with c_load:
+                if st.button("Load", key=f"load_{id_suffix}"):
+                    cached = get_cached_feedback(
+                        tag, assessment_title=title_key or None
+                    )
+                    if cached and cached.get("preview_rows"):
+                        st.session_state["result_rows"] = cached["preview_rows"]
+                        st.session_state["zip_bytes"] = cached.get("zip_bytes")
+                        st.session_state["zip_name"] = cached.get("zip_name")
+                        st.session_state["from_cache"] = True
+                        st.session_state["active_tag"] = label
+                        st.success("Loaded saved reports.")
+                    elif cached:
+                        st.warning("Cache exists but no reports found. Regenerate.")
+                    else:
+                        st.error("Cache missing.")
+            with c_del:
+                if st.button("Delete", key=f"del_{id_suffix}"):
+                    st.session_state[pending_key] = True
+            if st.session_state.get(pending_key):
+                st.warning(f"Delete saved feedback for **{label}**?")
+                yc, nc = st.columns(2)
+                with yc:
+                    if st.button("Yes, delete", key=f"confirm_del_{id_suffix}"):
+                        ok = delete_cached_feedback(
+                            tag,
+                            assessment_title=title_key or None,
+                            cache_key=cache_key or None,
+                        )
+                        if ok:
+                            if st.session_state.get("active_tag") == label:
+                                st.session_state.pop("result_rows", None)
+                                st.session_state.pop("zip_bytes", None)
+                                st.session_state.pop("zip_name", None)
+                                st.session_state.pop("from_cache", None)
+                                st.session_state.pop("active_tag", None)
+                            st.session_state.pop(pending_key, None)
+                            st.success(f"Deleted: {label}")
+                            st.rerun()
+                        else:
+                            st.error("Could not delete this cache.")
+                with nc:
+                    if st.button("Cancel", key=f"cancel_del_{id_suffix}"):
+                        st.session_state.pop(pending_key, None)
+                        st.rerun()
+        st.divider()
+        if st.button("Delete all saved colleges", key="delete_all_colleges"):
+            st.session_state["pending_delete_all"] = True
+        if st.session_state.get("pending_delete_all"):
+            st.warning("Delete ALL saved college feedbacks?")
+            ya, na = st.columns(2)
+            with ya:
+                if st.button("Yes, delete all", key="confirm_delete_all_colleges"):
+                    n = delete_all_cached_feedbacks()
+                    st.session_state.pop("result_rows", None)
+                    st.session_state.pop("zip_bytes", None)
+                    st.session_state.pop("zip_name", None)
+                    st.session_state.pop("from_cache", None)
+                    st.session_state.pop("active_tag", None)
+                    st.session_state.pop("pending_delete_all", None)
+                    st.success(f"Deleted {n} saved set(s).")
+                    st.rerun()
+            with na:
+                if st.button("Cancel", key="cancel_delete_all_colleges"):
+                    st.session_state.pop("pending_delete_all", None)
+                    st.rerun()
 
 with st.form("college_form"):
     college_search = st.text_input(

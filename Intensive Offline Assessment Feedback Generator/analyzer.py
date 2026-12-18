@@ -3,11 +3,46 @@
 from __future__ import annotations
 
 import json
+import re
 
 from config import CODING, MCQ, SECTION_ORDER, WEB_CODING
 from llm_client import chat_json
 from processor import StudentData, _is_correct, compute_scores, section_label
 from topics import build_topic_stats
+
+
+def _strip_mark_remarks(text: str) -> str:
+    if not text:
+        return text
+    s = str(text)
+    s = re.sub(r"\bfull marks\b", "", s, flags=re.I)
+    s = re.sub(r"\bpartial marks\b", "", s, flags=re.I)
+    s = re.sub(r"\(\s*\d+\s*/\s*\d+\s*\)", "", s)
+    s = re.sub(r"\b\d+\s*/\s*\d+\b", "", s)
+    s = re.sub(r"\bscored\s+\d+(?:\.\d+)?\s+out of\s+\d+(?:\.\d+)?\b", "", s, flags=re.I)
+    s = re.sub(r"\b\d+(?:\.\d+)?\s+out of\s+\d+(?:\.\d+)?\b", "", s, flags=re.I)
+    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"\s+([,.;:])", r"\1", s)
+    s = re.sub(r"\(\s*\)", "", s)
+    return s.strip(" ,;:-")
+
+
+def _sanitize_coaching(result: dict) -> dict:
+    for key in ("what_went_well", "where_you_lost_marks", "what_to_work_on_next"):
+        items = result.get(key)
+        if isinstance(items, list):
+            cleaned = []
+            for item in items:
+                if isinstance(item, str):
+                    t = _strip_mark_remarks(item)
+                    if t:
+                        cleaned.append(t)
+                else:
+                    cleaned.append(item)
+            result[key] = cleaned
+    if isinstance(result.get("final_summary"), str):
+        result["final_summary"] = _strip_mark_remarks(result["final_summary"])
+    return result
 
 
 def _mcq_stats(student: StudentData) -> dict:
@@ -140,12 +175,14 @@ Rules (critical):
 - Tone: calm, specific, encouraging — like a senior coach.
 
 NARRATIVE STYLE:
-Each bullet = 1–3 full sentences. Use "X out of Y" for scores.
+Each bullet = 1–3 full sentences.
 Name concrete topics the student can search and practice.
+Do NOT write mark remarks: no "full marks", "out of", "(2/2)", "(15/15)", or "X/Y" fractions
+in bullets or summary. Use levels and Topic › Subtopic only (overall score stays in result_line).
 
 Levels use ONLY: Beginner / Intermediate / Advance / Not Attempted.
 Use exact Topic and Subtopic fields from topic_rows_computed.
-what_went_well — 3 to 5 bullets: Advance / Intermediate Topic › Subtopic with scores.
+what_went_well — 3 to 5 bullets: Advance / Intermediate Topic › Subtopic (no mark fractions).
 where_you_lost_marks — 3 to 5 bullets: Beginner / Not Attempted Topic › Subtopic AND every not_attempted section gap.
 what_to_work_on_next — 4 to 6 actionable bullets: what to revise/practice for each lagging
   or missing Topic › Subtopic (timed drills, mini projects for Web Coding, coding patterns, etc.).
@@ -184,8 +221,6 @@ def _fallback_analysis(
         well.append(
             "You showed Advance-level strength on: " + "; ".join(strong_names) + "."
         )
-    if overall is not None and overall_max is not None:
-        well.append(f"Overall you scored {overall} out of {overall_max} on this attempt.")
     if not well:
         well.append("Keep practising consistently — this attempt gives a clear baseline to improve from.")
 
@@ -334,6 +369,7 @@ def analyze_student(student: StudentData, provisional_status: str | None = None)
         result = _fallback_analysis(ctx, strong_topics, weak_topics)
 
     result = _ensure_gap_coaching(result, ctx["section_gaps"])
+    result = _sanitize_coaching(result)
     result["topic_rows"] = ctx["topic_rows_computed"]
     result["_scores"] = ctx["scores"]
     result["_mcq"] = ctx["mcq"]
